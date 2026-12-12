@@ -226,7 +226,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let selected = [], results = null, query = '';
 
-let loading = true, loadErr = '';
+let loading = true, loadErr = '', adminOn = false;
 
 function render() {
   const app = $('#app'); TQ.length = 0;
@@ -262,6 +262,7 @@ function render() {
       h += `<button class="ghost" id="share">مشاركة النتيجة كنص</button>`;
     }
   }
+  if (S.dm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="exAr">⬆ تصدير الترجمة (للمطوّر)</button></div>`;
   if (S.dm) h += `<div class="small"><button id="dlAr">⬇ تحميل الترجمة العربية لكل النشرات</button></div><div class="prog" id="progAr">تحتاج إنترنت مرة واحدة فقط، وبعدها كل النشرات بالعربي بدون إنترنت.</div>`;
   app.innerHTML = h;
 
@@ -276,6 +277,7 @@ function render() {
   app.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { evOpen[b.dataset.ev] = !evOpen[b.dataset.ev]; render(); });
   fillTr();
   const dl = $('#dlAr'); if (dl) dl.onclick = downloadAllAr;
+  const ex = $('#exAr'); if (ex) ex.onclick = exportAr;
 }
 
 function shareResult() {
@@ -413,6 +415,24 @@ async function downloadAllAr() {
       : `تم ✓ كل النشرات مترجمة وتعمل بدون إنترنت`);
   } finally { dlRun = false; const b = $('#dlAr'); if (b) b.textContent = '⬇ تحميل الترجمة العربية لكل النشرات'; }
 }
+// للمطوّر فقط (يظهر بفتح الرابط مع #admin): يدمج ترجماتك المحفوظة داخل tadakhul_dailymed.json لتصير جزءاً من التطبيق
+async function exportAr() {
+  const b = $('#exAr'), old = b.textContent; b.textContent = '...';
+  try {
+    await trLoad();
+    const m = await fetchJSON('tadakhul_dailymed.json'); m.ar = m.ar || {};
+    let n = 0;
+    m.sents.forEach((x, i) => {
+      if (m.ar[i]) return;
+      const t = x.length > 600 ? x.slice(0, 600) + '…' : x;
+      const v = trCache.get(t); if (v && hasAr(v)) { m.ar[i] = v; n++; }
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/json' }));
+    a.download = 'tadakhul_dailymed.json'; document.body.appendChild(a); a.click(); a.remove();
+    b.textContent = `تم ✓ أُضيفت ${n} ترجمة (المجموع ${Object.keys(m.ar).length})`;
+  } catch (e) { b.textContent = 'فشل: ' + ((e && e.message) || e); setTimeout(() => b.textContent = old, 4000); }
+}
 const TR_NOTE = 'الترجمة العربية آلية وقد تحتوي أخطاء؛ النص الإنجليزي الأصلي هو المرجع، وللقرار السريري راجع النشرة الكاملة.';
 // ترجمة وسوم نوع التداخل (دون إنترنت)
 const TAG_P = { increase: 'زيادة', decrease: 'انخفاض', avoid: 'تجنّب', risk: 'خطر' };
@@ -549,6 +569,12 @@ $('#installBtn').onclick = async () => { if (deferred) { deferred.prompt(); awai
 window.addEventListener('appinstalled', () => $('#installBtn').style.display = 'none');
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// وضع المطوّر: اضغط على شعار ℞ خمس مرات متتالية (يشتغل حتى داخل التطبيق المثبّت)
+(() => { let c = 0, t; const lg = document.querySelector('.logo');
+  lg.addEventListener('click', () => { c++; clearTimeout(t); t = setTimeout(() => c = 0, 2000);
+    if (c >= 5) { c = 0; adminOn = !adminOn; render(); } }); })();
+window.addEventListener('hashchange', () => render());
 
 function start() {
   loading = true; loadErr = ''; render();
