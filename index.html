@@ -115,7 +115,7 @@ footer{margin-top:28px;color:var(--dim);font-size:11.5px;line-height:1.8;text-al
   <div id="app"></div>
 
   <footer>
-    المصادر: DDInter 2.0 – جامعة وسط الجنوب (الصين) · CC BY-NC-SA 4.0 · للاستخدام غير التجاري<br>
+    المصادر: DDInter 2.0 – جامعة وسط الجنوب (الصين) · CC BY-NC-SA 4.0<br>
     ونصوص نشرات الأدوية من DailyMed – المكتبة الوطنية الأمريكية للطب (NLM)<br>
     <b class="credit">إعداد الصيدلاني ايمن سامي</b>
   </footer>
@@ -265,7 +265,6 @@ function render() {
     }
   }
   if (S.dm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="exAr">⬆ تصدير الترجمة (للمطوّر)</button></div>`;
-  if (S.dm && needAr()) h += `<div class="small"><button id="dlAr">⬇ تحميل الترجمة العربية لكل النشرات</button></div><div class="prog" id="progAr">تحتاج إنترنت مرة واحدة فقط، وبعدها كل النشرات بالعربي بدون إنترنت.</div>`;
   app.innerHTML = h;
 
   const q = $('#q');

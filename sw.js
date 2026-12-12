@@ -1,4 +1,4 @@
-const CACHE = 'tadakhul-v14';
+const CACHE = 'tadakhul-v15';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ddinter.json'];
 
 self.addEventListener('install', e => {
