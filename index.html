@@ -226,6 +226,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let selected = [], results = null, query = '';
 
+// هل بقي نص بدون ترجمة جاهزة؟ (إذا كل شي مترجم داخل الملف، ما يظهر زر التحميل)
+const needAr = () => { const ar = (S.dm && S.dm.ar) || {}; for (const v of S.ev.values()) for (const r of v.rows) if (!ar[r[0]]) return true; return false; };
 let loading = true, loadErr = '', adminOn = false;
 
 function render() {
@@ -263,7 +265,7 @@ function render() {
     }
   }
   if (S.dm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="exAr">⬆ تصدير الترجمة (للمطوّر)</button></div>`;
-  if (S.dm) h += `<div class="small"><button id="dlAr">⬇ تحميل الترجمة العربية لكل النشرات</button></div><div class="prog" id="progAr">تحتاج إنترنت مرة واحدة فقط، وبعدها كل النشرات بالعربي بدون إنترنت.</div>`;
+  if (S.dm && needAr()) h += `<div class="small"><button id="dlAr">⬇ تحميل الترجمة العربية لكل النشرات</button></div><div class="prog" id="progAr">تحتاج إنترنت مرة واحدة فقط، وبعدها كل النشرات بالعربي بدون إنترنت.</div>`;
   app.innerHTML = h;
 
   const q = $('#q');
