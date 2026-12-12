@@ -455,6 +455,10 @@ let dlRun = false, dlStop = false;
 async function downloadAllAr() {
   if (dlRun) { dlStop = true; return; }
   if (!S.dm) return;
+  try { const u = +localStorage.getItem('trBlockUntil') || 0;
+    if (Date.now() < u && !window.dlForce) { window.dlForce = true;
+      const p = $('#progAr'); if (p) p.textContent = `الحظر غالبًا مستمر (متبقٍّ نحو ${Math.ceil((u - Date.now()) / 3600e3)} ساعة). إذا غيّرت الشبكة اضغط الزر مرة ثانية للمحاولة.`; return; } } catch (e) {}
+  window.dlForce = false;
   dlRun = true; dlStop = false;
   const say = m => { const p = $('#progAr'); if (p) p.textContent = m; };
   const btn = $('#dlAr'); if (btn) btn.textContent = '⏹ إيقاف التحميل';
@@ -468,29 +472,36 @@ async function downloadAllAr() {
       const t = x.length > 600 ? x.slice(0, 600) + '…' : x;
       if (!trCache.has(t)) todo.push(t);
     });
-    const total = todo.length; let done = 0, pos = 0, bad = 0;
+    const LIMIT = 300;                      // عدد الجمل في كل ضغطة (طلبات قليلة وبطيئة حتى لا يحظرك Google)
+    const batch = todo.slice(0, LIMIT), total = todo.length;
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const tick = () => say(`جاري الترجمة… ${done.toLocaleString('en')} من ${total.toLocaleString('en')}${bad ? ' · انتظار بسبب حد الخدمة' : ''}`);
-    while (!dlStop && pos < total) {
-      const chunk = todo.slice(pos, pos + 4);
-      let ok = false;
+    let done = 0, pos = 0, blocked = false;
+    while (!dlStop && pos < batch.length) {
+      const chunk = batch.slice(pos, pos + 4);
       try {
         const res = await viaGoogleBatch(chunk);
-        chunk.forEach((t, i) => trCache.set(t, res[i])); ok = true;
-      } catch (e) { trErr = String(e && e.message || e); }
-      if (!ok) {          // نجرّب كل جملة لوحدها
-        for (const t of chunk) { if (await toArabic(t)) ok = true; }
+        chunk.forEach((t, i) => trCache.set(t, res[i]));
+      } catch (e) {
+        trErr = String(e && e.message || e);
+        if (trErr !== 'batch-mismatch') { blocked = true; break; }   // رفض/حظر: نتوقف فوراً بدون إعادة محاولات
+        for (const t of chunk) {                                       // اختلاف ترتيب الرد فقط: نترجم الجمل منفردة
+          try { const r = await viaGoogle(t); if (hasAr(r)) trCache.set(t, r); } catch (e2) { trErr = String(e2 && e2.message || e2); blocked = true; break; }
+          await wait(1500);
+        }
+        if (blocked) break;
       }
-      if (ok) { pos += chunk.length; done += chunk.length; bad = 0; trSave(); tick(); await wait(600 + Math.random() * 400); }
-      else {              // محظور مؤقتاً: ننتظر ونعيد المحاولة (30ث، 60ث، 120ث)
-        bad++; if (bad > 3) break;
-        for (let w = [30, 60, 120][bad - 1]; w > 0 && !dlStop; w--) { say(`الخدمة رفضت الطلب (${trErr}). إعادة المحاولة بعد ${w} ثانية…`); await wait(1000); }
-      }
+      pos += chunk.length; done += chunk.length; trSave();
+      say(`جاري الترجمة… ${done.toLocaleString('en')} من ${batch.length.toLocaleString('en')} (يبقى بعدها ${(total - done).toLocaleString('en')})`);
+      await wait(2000 + Math.random() * 1000);
     }
+    if (blocked) { try { localStorage.setItem('trBlockUntil', String(Date.now() + 6 * 3600e3)); } catch (e) {} }
     clearTimeout(trSaveT);
     const o = {}; trCache.forEach((v, k) => o[k] = v); await idbSet('tr', o);
-    say(done >= total ? `تم ✓ تُرجمت ${done.toLocaleString('en')} جملة وصارت تعمل بدون إنترنت`
-      : `توقّف بعد ${done.toLocaleString('en')} جملة، وبقي ${(total - done).toLocaleString('en')} (${dlStop ? 'أوقفته' : 'السبب: ' + (trErr || 'تعذّر الاتصال')}). ما تُرجم محفوظ، اضغط الزر للمتابعة لاحقًا أو من شبكة ثانية.`);
+    const left = total - done;
+    say(blocked ? `توقّف بعد ${done.toLocaleString('en')} جملة لأن الخدمة رفضت الطلب (${trErr}). ما تُرجم محفوظ. لا تعد المحاولة الآن، جرّب بعد عدة ساعات أو من شبكة ثانية.`
+      : dlStop ? `أوقفته بعد ${done.toLocaleString('en')} جملة. ما تُرجم محفوظ.`
+      : left > 0 ? `تمت ${done.toLocaleString('en')} جملة ✓ وبقي ${left.toLocaleString('en')}. انتظر بضع دقائق ثم اضغط الزر مرة ثانية للمتابعة.`
+      : `تم ✓ كل النشرات مترجمة وتعمل بدون إنترنت`);
   } finally { dlRun = false; const b = $('#dlAr'); if (b) b.textContent = '⬇ تحميل الترجمة العربية لكل النشرات'; }
 }
 const TR_NOTE = 'الترجمة العربية آلية وقد تحتوي أخطاء؛ النص الإنجليزي الأصلي هو المرجع، وللقرار السريري راجع النشرة الكاملة.';
