@@ -378,7 +378,7 @@ function shareResult() {
 /* ---------- ترجمة نصوص النشرات إلى العربية (ترجمة آلية، تحتاج إنترنت أول مرة ثم تُحفظ) ---------- */
 const TQ = [];                 // طابور عناصر الترجمة في الشاشة الحالية
 const trCache = new Map();     // النص الإنجليزي -> الترجمة العربية
-let trLoaded = false, trSaveT = null, trBusy = 0;
+let trErr = '', trLoaded = false, trSaveT = null, trBusy = 0;
 const hasAr = t => /[\u0600-\u06FF]/.test(t);
 async function trLoad() {
   if (trLoaded) return; trLoaded = true;
@@ -395,6 +395,15 @@ async function viaGoogle(text) {   // نقطة وصول غير رسمية لـ G
   const j = await getJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(text));
   return j[0].map(x => x[0]).join('');
 }
+async function viaGoogleBatch(texts) {
+  const q = texts.map(t => t.replace(/\s*\n\s*/g, ' ')).join('\n');
+  const j = await getJSON('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=' + encodeURIComponent(q));
+  const groups = []; let cur = '';
+  for (const seg of j[0]) { cur += seg[0] || ''; if (/\n$/.test(seg[1] || '')) { groups.push(cur.trim()); cur = ''; } }
+  if (cur.trim()) groups.push(cur.trim());
+  if (groups.length !== texts.length || !groups.every(hasAr)) throw new Error('batch-mismatch');
+  return groups;
+}
 async function viaMyMemory(text) { // بديل: MyMemory (حد 500 حرف للطلب)
   const parts = [], sents = text.split(/(?<=[.;:])\s+/); let cur = '';
   sents.forEach(x => { if ((cur + ' ' + x).length > 450 && cur) { parts.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x; });
@@ -410,7 +419,7 @@ async function viaMyMemory(text) { // بديل: MyMemory (حد 500 حرف للط
 async function toArabic(text) {
   if (trCache.has(text)) return trCache.get(text);
   let r = '';
-  try { r = await viaGoogle(text); } catch (e) {}
+  try { r = await viaGoogle(text); } catch (e) { trErr = String(e && e.message || e); }
   if (!hasAr(r)) { try { r = await viaMyMemory(text); } catch (e) { r = ''; } }
   if (!hasAr(r)) return null;
   trCache.set(text, r); trSave();
@@ -459,21 +468,29 @@ async function downloadAllAr() {
       const t = x.length > 600 ? x.slice(0, 600) + '…' : x;
       if (!trCache.has(t)) todo.push(t);
     });
-    const total = todo.length; let done = 0, fails = 0, pos = 0;
-    if (!total) { say('كل النشرات مترجمة ومحفوظة ✓'); return; }
-    const worker = async () => {
-      while (!dlStop && fails < 8 && pos < total) {
-        const t = todo[pos++];
-        const r = await toArabic(t);
-        if (r) { done++; fails = 0; } else fails++;
-        if ((done + fails) % 10 === 0) say(`جاري الترجمة… ${done.toLocaleString('en')} من ${total.toLocaleString('en')}`);
+    const total = todo.length; let done = 0, pos = 0, bad = 0;
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const tick = () => say(`جاري الترجمة… ${done.toLocaleString('en')} من ${total.toLocaleString('en')}${bad ? ' · انتظار بسبب حد الخدمة' : ''}`);
+    while (!dlStop && pos < total) {
+      const chunk = todo.slice(pos, pos + 4);
+      let ok = false;
+      try {
+        const res = await viaGoogleBatch(chunk);
+        chunk.forEach((t, i) => trCache.set(t, res[i])); ok = true;
+      } catch (e) { trErr = String(e && e.message || e); }
+      if (!ok) {          // نجرّب كل جملة لوحدها
+        for (const t of chunk) { if (await toArabic(t)) ok = true; }
       }
-    };
-    await Promise.all([worker(), worker(), worker()]);
+      if (ok) { pos += chunk.length; done += chunk.length; bad = 0; trSave(); tick(); await wait(600 + Math.random() * 400); }
+      else {              // محظور مؤقتاً: ننتظر ونعيد المحاولة (30ث، 60ث، 120ث)
+        bad++; if (bad > 3) break;
+        for (let w = [30, 60, 120][bad - 1]; w > 0 && !dlStop; w--) { say(`الخدمة رفضت الطلب (${trErr}). إعادة المحاولة بعد ${w} ثانية…`); await wait(1000); }
+      }
+    }
     clearTimeout(trSaveT);
     const o = {}; trCache.forEach((v, k) => o[k] = v); await idbSet('tr', o);
     say(done >= total ? `تم ✓ تُرجمت ${done.toLocaleString('en')} جملة وصارت تعمل بدون إنترنت`
-      : `توقّف عند ${done.toLocaleString('en')} من ${total.toLocaleString('en')} (${dlStop ? 'أوقفته' : 'تعذّر الاتصال أو حد الخدمة'}). اضغط الزر للمتابعة لاحقًا.`);
+      : `توقّف بعد ${done.toLocaleString('en')} جملة، وبقي ${(total - done).toLocaleString('en')} (${dlStop ? 'أوقفته' : 'السبب: ' + (trErr || 'تعذّر الاتصال')}). ما تُرجم محفوظ، اضغط الزر للمتابعة لاحقًا أو من شبكة ثانية.`);
   } finally { dlRun = false; const b = $('#dlAr'); if (b) b.textContent = '⬇ تحميل الترجمة العربية لكل النشرات'; }
 }
 const TR_NOTE = 'الترجمة العربية آلية وقد تحتوي أخطاء؛ النص الإنجليزي الأصلي هو المرجع، وللقرار السريري راجع النشرة الكاملة.';
