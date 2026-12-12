@@ -2,6 +2,7 @@
   "name": "تداخل",
   "short_name": "تداخل",
   "description": "فاحص التداخلات الدوائية",
+  "id": "./",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
