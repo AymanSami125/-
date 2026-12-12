@@ -152,26 +152,32 @@ const idOf = name => {
 };
 const levelCode = s => { const v = String(s || '').trim().toLowerCase(); return v.startsWith('major') ? 3 : v.startsWith('moderate') ? 2 : v.startsWith('minor') ? 1 : 0; };
 
-async function loadDB(noDM) {
+async function fetchJSON(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('تعذّر تحميل ' + url + ' (HTTP ' + r.status + ')');
+  return r.json();
+}
+// البيانات مدمجة مع التطبيق (ddinter.json + tadakhul_dailymed.json) وتُحمَّل تلقائياً
+async function loadDB() {
   S.drugs = []; S.lower = []; S.index = new Map(); S.pairs = new Map(); S.built = '';
   S.ev = new Map(); S.dm = null; S.dmPairs = 0;
-  const d = await idbGet('data');
-  if (d) {
-    S.drugs = d.drugs; S.lower = d.drugs.map(x => x.toLowerCase()); S.built = d.built || '';
-    S.index = new Map(S.lower.map((k, i) => [k, i]));
-    [[d.u, 0], [d.n, 1], [d.o, 2], [d.m, 3]].forEach(([arr, lv]) => {
-      for (let i = 0; i < arr.length; i += 2) S.pairs.set(arr[i] * 65536 + arr[i + 1], lv);
-    });
-  }
-  if (noDM) return;
-  const m = await idbGet('dm');
-  if (m && m.drugs && m.ev) mergeDM(m);
+  const d = await fetchJSON('ddinter.json');
+  if (!d || !Array.isArray(d.drugs) || !d.u || !d.n || !d.o || !d.m) throw new Error('ملف ddinter.json غير صالح.');
+  S.drugs = d.drugs; S.lower = d.drugs.map(x => x.toLowerCase()); S.built = d.built || '';
+  S.index = new Map(S.lower.map((k, i) => [k, i]));
+  [[d.u, 0], [d.n, 1], [d.o, 2], [d.m, 3]].forEach(([arr, lv]) => {
+    for (let i = 0; i < arr.length; i += 2) S.pairs.set(arr[i] * 65536 + arr[i + 1], lv);
+  });
+  try {   // DailyMed اختياري: لو فشل يبقى DDInter شغّال
+    const m = await fetchJSON('tadakhul_dailymed.json');
+    if (m && m.v === 1 && Array.isArray(m.drugs) && m.ev && m.sents) mergeDM(m);
+  } catch (e) { /* بدون نصوص النشرات */ }
 }
 
 // دمج نصوص نشرات DailyMed: نربط كل دواء باسمه في DDInter (أو أي اسم بديل)، وإلا نضيفه كدواء جديد
 function mergeDM(m) {
   const names = m.drugs.map(n => [n.toLowerCase()]);
-  for (const [a, i] of m.alias) if (names[i]) names[i].push(a);
+  for (const [a, i] of (m.alias || [])) if (names[i]) names[i].push(a);
   const uid = names.map((al, i) => {
     for (const a of al) { const u = S.index.get(a); if (u !== undefined) return u; }
     const n = m.drugs[i], u = S.drugs.length;
@@ -191,80 +197,6 @@ function mergeDM(m) {
   }
   S.dmPairs = S.ev.size;
 }
-async function persist() {
-  const b = { 0: [], 1: [], 2: [], 3: [] };
-  for (const [k, v] of S.pairs) b[v].push(Math.floor(k / 65536), k % 65536);
-  S.built = new Date().toISOString().slice(0, 10);
-  await idbSet('data', { drugs: S.drugs, u: Uint16Array.from(b[0]), n: Uint16Array.from(b[1]), o: Uint16Array.from(b[2]), m: Uint16Array.from(b[3]), built: S.built });
-}
-
-/* ---------- استيراد CSV من DDInter ---------- */
-function splitLine(l) {
-  l = l.replace(/\r$/, '');
-  if (l.indexOf('"') < 0) return l.split(',');
-  const out = []; let cur = '', q = false;
-  for (let i = 0; i < l.length; i++) {
-    const c = l[i];
-    if (q) { if (c === '"') { if (l[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { out.push(cur); cur = ''; }
-    else cur += c;
-  }
-  out.push(cur); return out;
-}
-const tick = () => new Promise(r => setTimeout(r, 0));
-
-async function importCSVs(files, progress) {
-  await loadDB(true);   // نبدأ من قاعدة DDInter وحدها حتى لا نحفظ أدوية DailyMed معها
-  let added = 0;
-  for (let fi = 0; fi < files.length; fi++) {
-    const f = files[fi];
-    progress(`جاري قراءة ${f.name} (${fi + 1}/${files.length})…`);
-    const lines = (await f.text()).replace(/^﻿/, '').split('\n');
-    const head = splitLine(lines[0] || '').map(h => h.trim().toLowerCase());
-    let ia = head.findIndex(h => /drug_?a$/.test(h) || h === 'drug a');
-    let ib = head.findIndex(h => /drug_?b$/.test(h) || h === 'drug b');
-    let il = head.findIndex(h => h.includes('level') || h.includes('severity'));
-    if (ia < 0 || ib < 0 || il < 0) { ia = 1; ib = 3; il = 4; }
-    for (let i = 1; i < lines.length; i++) {
-      if (i % 20000 === 0) { progress(`${f.name}: ${i.toLocaleString('en')} سطر…`); await tick(); }
-      if (!lines[i]) continue;
-      const r = splitLine(lines[i]);
-      if (!r[ia] || !r[ib]) continue;
-      const a = idOf(r[ia]), b = idOf(r[ib]);
-      if (a === b) continue;
-      const key = Math.min(a, b) * 65536 + Math.max(a, b), lv = levelCode(r[il]);
-      if (!S.pairs.has(key) || S.pairs.get(key) < lv) S.pairs.set(key, lv);
-      added++;
-    }
-  }
-  if (!added) throw new Error('ما لقيت تداخلات داخل الملفات. تأكد أنها ملفات DDInter الأصلية.');
-  if (S.drugs.length >= 65536) throw new Error('عدد الأدوية كبير جداً.');
-  progress('جاري الحفظ داخل الجهاز…');
-  await persist();
-  return added;
-}
-
-// يقبل ملفات DDInter (CSV) وملف DailyMed الجاهز (JSON) معاً أو كلٌّ على حدة
-async function importFiles(files, progress) {
-  const all = [...files];
-  const js = all.filter(f => /\.json$/i.test(f.name)), cs = all.filter(f => !/\.json$/i.test(f.name));
-  const msg = [];
-  try {
-    if (cs.length) { const n = await importCSVs(cs, progress); msg.push(`DDInter: ${n.toLocaleString('en')} سطر`); }
-    for (const f of js) {
-      progress(`جاري قراءة ${f.name}…`);
-      let m;
-      try { m = JSON.parse(await f.text()); } catch (e) { throw new Error('ملف JSON غير صالح.'); }
-      if (!m || m.v !== 1 || !Array.isArray(m.drugs) || !m.ev || !m.sents) throw new Error('هذا ليس ملف DailyMed الخاص بتطبيق تداخل.');
-      progress('جاري الحفظ داخل الجهاز…');
-      await idbSet('dm', m);
-      msg.push(`DailyMed: ${Object.keys(m.ev).length.toLocaleString('en')} زوج`);
-    }
-  } finally { await loadDB(); }
-  return msg.join(' · ');
-}
-
 /* ---------- البحث والفحص ---------- */
 function search(q, exclude, limit = 8) {
   q = q.trim().toLowerCase();
@@ -294,22 +226,16 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let selected = [], results = null, query = '';
 
-function importPanel(first) {
-  return `<div class="panel">
-    <h3>${first ? 'خطوة واحدة قبل البدء' : 'تحديث قاعدة البيانات'}</h3>
-    <ol>
-      <li>افتح موقع <b dir="ltr">ddinter2.scbdd.com</b> في المتصفح ← صفحة <b dir="ltr">Download</b></li>
-      <li>نزّل ملفات الـCSV (8 ملفات)</li>
-      <li>اضغط الزر وحدد الملفات كلها مرة وحدة (ويمكنك إضافة ملف <b dir="ltr">tadakhul_dailymed.json</b> معها أو بعدها)</li>
-    </ol>
-    <label class="file">اختيار ملفات DDInter (CSV)<input id="files" type="file" multiple></label>
-    <div class="prog" id="prog"></div>
-  </div>`;
-}
+let loading = true, loadErr = '';
 
 function render() {
   const app = $('#app'); TQ.length = 0;
-  if (!S.drugs.length) { app.innerHTML = importPanel(true); bindImport(); return; }
+  if (!S.drugs.length) {
+    app.innerHTML = loading ? `<div class="panel"><div class="prog">جاري تحميل قاعدة البيانات…</div></div>`
+      : `<div class="panel"><div class="prog err">${esc(loadErr || 'تعذّر تحميل قاعدة البيانات.')}</div><button class="cta" id="retry">إعادة المحاولة</button></div>`;
+    const rt = $('#retry'); if (rt) rt.onclick = start;
+    return;
+  }
 
   const sug = search(query, selected);
   let h = `<div class="status"><span class="pill"><b>${S.drugs.length.toLocaleString('en')}</b> دواء</span>
@@ -336,10 +262,7 @@ function render() {
       h += `<button class="ghost" id="share">مشاركة النتيجة كنص</button>`;
     }
   }
-  h += `<details><summary>إدارة البيانات</summary>
-    <div class="small"><label>إضافة/تحديث ملفات<input id="files" type="file" multiple hidden></label><button class="danger" id="wipe">حذف القاعدة</button></div>
-    <div class="prog" id="prog"></div>
-    ${S.dm ? `<div class="small"><button id="dlAr">⬇ تحميل الترجمة العربية لكل النشرات</button></div><div class="prog" id="progAr">تحتاج إنترنت مرة واحدة فقط، وبعدها كل النشرات بالعربي بدون إنترنت.</div>` : ''}</details>`;
+  if (S.dm) h += `<div class="small"><button id="dlAr">⬇ تحميل الترجمة العربية لكل النشرات</button></div><div class="prog" id="progAr">تحتاج إنترنت مرة واحدة فقط، وبعدها كل النشرات بالعربي بدون إنترنت.</div>`;
   app.innerHTML = h;
 
   const q = $('#q');
@@ -353,20 +276,6 @@ function render() {
   app.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { evOpen[b.dataset.ev] = !evOpen[b.dataset.ev]; render(); });
   fillTr();
   const dl = $('#dlAr'); if (dl) dl.onclick = downloadAllAr;
-  $('#wipe').onclick = async () => { if (confirm('حذف قاعدة البيانات من الجهاز؟')) { await idbDel('data'); await idbDel('dm'); await loadDB(); selected = []; results = null; render(); } };
-  bindImport();
-}
-
-function bindImport() {
-  const inp = $('#files'); if (!inp) return;
-  inp.onchange = async () => {
-    const prog = $('#prog'); prog.className = 'prog';
-    try {
-      const n = await importFiles(inp.files, m => prog.textContent = m);
-      prog.textContent = `تم ✓ ${n}`;
-      setTimeout(render, 600);
-    } catch (e) { prog.className = 'prog err'; prog.textContent = e.message || String(e); }
-  };
 }
 
 function shareResult() {
@@ -641,7 +550,12 @@ window.addEventListener('appinstalled', () => $('#installBtn').style.display = '
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-loadDB().then(render).catch(() => render());
+function start() {
+  loading = true; loadErr = ''; render();
+  loadDB().catch(e => { loadErr = (e && e.message) || String(e); })
+    .finally(() => { loading = false; render(); });
+}
+start();
 </script>
 </body>
 </html>
