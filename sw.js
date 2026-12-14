@@ -1,8 +1,10 @@
-const CACHE = 'tadakhul-v22';
+const CACHE = 'tadakhul-v23';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ddinter.json'];
+const OPTIONAL = ['labels.json', 'pregnancy.json', 'lactmed.json', 'tadakhul_dailymed.json'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // ملفات البيانات الاختيارية تُخزَّن عند التثبيت أيضاً (إن وُجدت) حتى يعمل التطبيق بدون إنترنت من أول مرة
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(OPTIONAL.map(f => c.add(f).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

@@ -24,9 +24,9 @@ body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bot
   background:radial-gradient(900px 420px at 85% -120px,rgba(45,212,167,.13),transparent 60%),var(--bg)}
 .wrap{max-width:560px;margin:0 auto;padding:18px 16px 48px}
 header{display:flex;align-items:center;gap:14px;margin:6px 0 20px}
-.logo{width:54px;height:54px;border-radius:17px;flex:none;display:grid;place-items:center;
-  background:linear-gradient(145deg,#0E3B33,#0A2A26);border:1px solid var(--accent);
-  box-shadow:0 0 28px rgba(45,212,167,.25);color:var(--accent);font-size:30px;font-weight:700}
+.logo{width:62px;height:62px;border-radius:19px;flex:none;overflow:hidden;
+  box-shadow:0 4px 18px rgba(0,0,0,.55)}
+.logo img{width:100%;height:100%;display:block;object-fit:cover}
 h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.2px}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
 .status{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -124,12 +124,30 @@ footer{margin-top:28px;color:var(--dim);font-size:11.5px;line-height:1.8;text-al
 .lsecs summary{cursor:pointer;font-weight:700;padding:4px 0}
 .lsecs .ltxt{white-space:pre-line;line-height:1.95;margin:6px 0 4px}
 .seg button{font-size:13px}
+#gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 420px at 85% -120px,rgba(45,212,167,.13),transparent 60%),var(--bg);
+  display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+#gate .gbox{width:100%;max-width:360px;text-align:center}
+#gate .glogo{width:88px;height:88px;margin:0 auto 12px;border-radius:26px;overflow:hidden;box-shadow:0 6px 28px rgba(0,0,0,.6)}
+#gate .glogo img{width:100%;height:100%;display:block;object-fit:cover}
+#gate h2{margin:0 0 14px;font-size:28px;font-weight:800}
+#gate p{margin:0 0 10px;color:var(--muted);font-size:14px}
+#gate .gid{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;font-size:22px;letter-spacing:3px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent);user-select:all}
+#gate .grow{display:flex;gap:8px;margin-top:8px}
+#gate .grow button{flex:1;margin:0}
+#gate textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--text);
+  font-size:13px;padding:12px;outline:0;resize:none;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+#gate textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(45,212,167,.15)}
+#gate button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:var(--accent);color:#06251E;font-size:16px;font-weight:800;cursor:pointer}
+#gate button.g2{padding:10px;font-size:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);font-weight:700}
+#gate #gmsg{min-height:22px;margin-top:10px;color:var(--l3);font-size:13px}
+#gate small{display:block;margin-top:14px;color:var(--dim);font-size:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo">℞</div>
+    <div class="logo"><img alt="" src="data:image/jpeg;base64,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"></div>
     <div>
       <h1>تداخل</h1>
       <div class="sub">Drug Interaction Checker · فاحص التداخلات الدوائية</div>
@@ -258,7 +276,7 @@ let selected = [], results = null, query = '';
 
 // هل بقي نص بدون ترجمة جاهزة؟ (إذا كل شي مترجم داخل الملف، ما يظهر زر التحميل)
 const needAr = () => { const ar = (S.dm && S.dm.ar) || {}; for (const v of S.ev.values()) for (const r of v.rows) if (!ar[r[0]]) return true; return false; };
-let loading = true, loadErr = '', adminOn = false, mode = 'one';
+let loading = true, loadErr = '', mode = 'one';
 
 function render() {
   const app = $('#app'); TQ.length = 0;
@@ -296,8 +314,6 @@ function render() {
       h += `<button class="ghost" id="share">مشاركة النتيجة كنص</button>`;
     }
   }
-  if (S.dm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="dlAr">🌐 ترجمة نشرات DailyMed (للمطوّر)</button> <button id="exAr">⬆ تصدير الترجمة</button></div><div class="prog" id="progAr"></div>`;
-  if (S.lm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="lmTr">🌐 ترجمة الرضاعة (للمطوّر)</button> <button id="lmEx">⬆ تصدير الرضاعة</button></div><div class="prog" id="progLm"></div>`;
   app.innerHTML = h;
 
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; results = null; render(); });
@@ -312,10 +328,6 @@ function render() {
   app.querySelectorAll('[data-lab]').forEach(b => b.onclick = () => loadLabels(+b.dataset.a, +b.dataset.b));
   app.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { evOpen[b.dataset.ev] = !evOpen[b.dataset.ev]; render(); });
   fillTr();
-  const dl = $('#dlAr'); if (dl) dl.onclick = downloadAllAr;
-  const ex = $('#exAr'); if (ex) ex.onclick = exportAr;
-  const lt = $('#lmTr'); if (lt) lt.onclick = translateLactmed;
-  const le = $('#lmEx'); if (le) le.onclick = exportLactmed;
 }
 
 /* ---------- LactMed (الرضاعة) ---------- */
@@ -866,18 +878,156 @@ window.addEventListener('appinstalled', () => $('#installBtn').style.display = '
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-// وضع المطوّر: اضغط على شعار ℞ خمس مرات متتالية (يشتغل حتى داخل التطبيق المثبّت)
-(() => { let c = 0, t; const lg = document.querySelector('.logo');
-  lg.addEventListener('click', () => { c++; clearTimeout(t); t = setTimeout(() => c = 0, 2000);
-    if (c >= 5) { c = 0; adminOn = !adminOn; render(); } }); })();
-window.addEventListener('hashchange', () => render());
+window.addEventListener('hashchange', () => { if (unlocked) render(); });
 
 function start() {
   loading = true; loadErr = ''; render();
   loadDB().catch(e => { loadErr = (e && e.message) || String(e); })
     .finally(() => { loading = false; render(); });
 }
-start();
+
+const TDKED = (() => {   // Ed25519 (RFC 8032) + SHA-512 بدون أي مكتبة خارجية، تعمل بدون إنترنت
+  const P = (1n << 255n) - 19n, L = (1n << 252n) + 27742317777372353535851937790883648493n, M64 = (1n << 64n) - 1n;
+  const mod = (a, m = P) => { const r = a % m; return r >= 0n ? r : r + m; };
+  const pw = (b, e, m = P) => { let r = 1n; b = mod(b, m); while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+  const inv = a => pw(a, P - 2n);
+  const CD = mod(-121665n * inv(121666n)), SQM1 = pw(2n, (P - 1n) / 4n);
+  const le = b => { let n = 0n; for (let i = b.length - 1; i >= 0; i--) n = (n << 8n) | BigInt(b[i]); return n; };
+  const unle = (n, len) => { const o = new Uint8Array(len); for (let i = 0; i < len; i++) { o[i] = Number(n & 0xffn); n >>= 8n; } return o; };
+  const cat = (...a) => { const o = new Uint8Array(a.reduce((s, x) => s + x.length, 0)); let p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; };
+  const isqrt = n => { if (n < 2n) return n; let x = 1n << BigInt((n.toString(2).length + 1) >> 1); for (;;) { const y = (x + n / x) >> 1n; if (y >= x) return x; x = y; } };
+  const icbrt = n => { let lo = 0n, hi = 1n << BigInt(Math.ceil(n.toString(2).length / 3) + 1); while (lo < hi) { const mid = (lo + hi + 1n) >> 1n; if (mid * mid * mid <= n) lo = mid; else hi = mid - 1n; } return lo; };
+  const primes = []; for (let n = 2; primes.length < 80; n++) if (primes.every(q => n % q)) primes.push(n);
+  const IV = primes.slice(0, 8).map(p => isqrt(BigInt(p) << 128n) & M64);
+  const K = primes.map(p => icbrt(BigInt(p) << 192n) & M64);
+  const rotr = (x, n) => ((x >> n) | (x << (64n - n))) & M64;
+  function sha512(m) {
+    const l = m.length, nb = ((l + 17 + 127) >> 7) << 7;
+    const p = new Uint8Array(nb); p.set(m); p[l] = 0x80;
+    const bits = BigInt(l) * 8n;
+    for (let i = 0; i < 16; i++) p[nb - 1 - i] = Number((bits >> BigInt(8 * i)) & 0xffn);
+    const H = IV.slice(), w = new Array(80);
+    for (let o = 0; o < nb; o += 128) {
+      for (let i = 0; i < 16; i++) { let x = 0n; for (let j = 0; j < 8; j++) x = (x << 8n) | BigInt(p[o + i * 8 + j]); w[i] = x; }
+      for (let i = 16; i < 80; i++) {
+        const a = w[i - 15], b = w[i - 2];
+        w[i] = (w[i - 16] + (rotr(a, 1n) ^ rotr(a, 8n) ^ (a >> 7n)) + w[i - 7] + (rotr(b, 19n) ^ rotr(b, 61n) ^ (b >> 6n))) & M64;
+      }
+      let [a, b, c, d, e, f, g, h] = H;
+      for (let i = 0; i < 80; i++) {
+        const t1 = (h + (rotr(e, 14n) ^ rotr(e, 18n) ^ rotr(e, 41n)) + ((e & f) ^ (~e & M64 & g)) + K[i] + w[i]) & M64;
+        const t2 = ((rotr(a, 28n) ^ rotr(a, 34n) ^ rotr(a, 39n)) + ((a & b) ^ (a & c) ^ (b & c))) & M64;
+        h = g; g = f; f = e; e = (d + t1) & M64; d = c; c = b; b = a; a = (t1 + t2) & M64;
+      }
+      [a, b, c, d, e, f, g, h].forEach((x, i) => H[i] = (H[i] + x) & M64);
+    }
+    return cat(...H.map(x => unle(x, 8).reverse()));
+  }
+  const add = (p, q) => {
+    const A = mod((p[1] - p[0]) * (q[1] - q[0])), B = mod((p[1] + p[0]) * (q[1] + q[0])),
+      C = mod(2n * p[3] * q[3] * CD), D = mod(2n * p[2] * q[2]), E = B - A, F = D - C, G = D + C, H = B + A;
+    return [mod(E * F), mod(G * H), mod(F * G), mod(E * H)];
+  };
+  const ID = [0n, 1n, 1n, 0n];
+  const mul = (p, s) => { let r = ID, q = p; while (s > 0n) { if (s & 1n) r = add(r, q); q = add(q, q); s >>= 1n; } return r; };
+  const recoverX = (y, sign) => {
+    const y2 = y * y % P, x2 = mod((y2 - 1n) * inv(CD * y2 + 1n));
+    if (x2 === 0n) return sign ? null : 0n;
+    let x = pw(x2, (P + 3n) / 8n);
+    if (mod(x * x - x2) !== 0n) x = mod(x * SQM1);
+    if (mod(x * x - x2) !== 0n) return null;
+    if ((x & 1n) !== BigInt(sign)) x = P - x;
+    return x;
+  };
+  const By = mod(4n * inv(5n)), Bx = recoverX(By, 0), B = [Bx, By, 1n, mod(Bx * By)];
+  const enc = p => { const zi = inv(p[2]), x = mod(p[0] * zi), y = mod(p[1] * zi); return unle(y | ((x & 1n) << 255n), 32); };
+  const dec = b => {
+    let y = le(b); const sign = Number(y >> 255n); y &= (1n << 255n) - 1n;
+    if (y >= P) return null; const x = recoverX(y, sign); if (x === null) return null;
+    return [x, y, 1n, mod(x * y)];
+  };
+  const eq = (p, q) => mod(p[0] * q[2] - q[0] * p[2]) === 0n && mod(p[1] * q[2] - q[1] * p[2]) === 0n;
+  const expand = seed => { const h = sha512(seed); let a = le(h.slice(0, 32)); a = (a & ((1n << 254n) - 8n)) | (1n << 254n); return [a, h.slice(32)]; };
+  const pub = seed => enc(mul(B, expand(seed)[0]));
+  const sign = (seed, msg) => {
+    const [a, pre] = expand(seed), A = enc(mul(B, a));
+    const r = le(sha512(cat(pre, msg))) % L, R = enc(mul(B, r));
+    const k = le(sha512(cat(R, A, msg))) % L;
+    return cat(R, unle((r + k * a) % L, 32));
+  };
+  const verify = (pk, msg, sig) => {
+    if (sig.length !== 64 || pk.length !== 32) return false;
+    const R = dec(sig.slice(0, 32)), A = dec(pk), S = le(sig.slice(32));
+    if (!R || !A || S >= L) return false;
+    const k = le(sha512(cat(sig.slice(0, 32), pk, msg))) % L;
+    return eq(mul(B, S), add(R, mul(A, k)));
+  };
+  const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  const unhex = s => Uint8Array.from(s.match(/../g), x => parseInt(x, 16));
+  const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  return { sha512, pub, sign, verify, hex, unhex, b64u, unb64u };
+})();
+
+/* ---------- تفعيل الجهاز (يعمل بدون إنترنت) ---------- */
+const ACT = { pub: 'dcf914bc71dd09008d1560c6b33b6640243973b6a3ddd2397578e02b3871b065', revoked: [] };
+const ID_AL = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let unlocked = false;
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const idFmt = id => id.slice(0, 5) + '-' + id.slice(5);
+function newDevId() {
+  const r = new Uint8Array(10);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(r); else for (let i = 0; i < 10; i++) r[i] = Math.floor(Math.random() * 256);
+  return Array.from(r, x => ID_AL[x % ID_AL.length]).join('');
+}
+function devId() {
+  let id = lsGet('tdk_dev');
+  if (!id || !/^[A-Z2-9]{10}$/.test(id)) { id = newDevId(); lsSet('tdk_dev', id); }
+  return id;
+}
+const actValid = (id, key) => {
+  try { return TDKED.verify(TDKED.unhex(ACT.pub), new TextEncoder().encode('tdk1:' + id), TDKED.unb64u(String(key).replace(/\s+/g, ''))); }
+  catch (e) { return false; }
+};
+function showGate(id) {
+  const logo = document.querySelector('.logo img');
+  const g = document.createElement('div'); g.id = 'gate';
+  const revoked = ACT.revoked.includes(id), canSave = lsGet('tdk_dev') === id;
+  g.innerHTML = `<div class="gbox">${logo ? `<div class="glogo"><img alt="" src="${logo.src}"></div>` : ''}
+    <h2>تداخل</h2>
+    ${revoked ? `<p>تم إيقاف تفعيل هذا الجهاز. تواصل مع المطوّر.</p>` : !canSave ? `<p>تعذّر حفظ بيانات التفعيل على هذا الجهاز، فعّل التخزين المحلي ثم أعد فتح التطبيق.</p>` : `
+    <p>١. أرسل رقم جهازك هذا إلى المطوّر</p>
+    <div class="gid" id="gid" dir="ltr">${idFmt(id)}</div>
+    <div class="grow"><button class="g2" id="gcopy" type="button">نسخ الرقم</button><button class="g2" id="gshare" type="button" style="display:none">مشاركة</button></div>
+    <p style="margin-top:18px">٢. الصق مفتاح التفعيل الذي يصلك منه</p>
+    <textarea id="gkey" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" placeholder="مفتاح التفعيل"></textarea>
+    <button id="gbtn" type="button">تفعيل</button><div id="gmsg" aria-live="polite"></div>
+    <small>المفتاح يعمل على هذا الجهاز فقط ولا يصلح لجهاز آخر.</small>`}</div>`;
+  document.body.appendChild(g);
+  if (revoked || !canSave) return;
+  const txt = 'رقم جهازي لتطبيق تداخل: ' + idFmt(id);
+  const msg = g.querySelector('#gmsg'), key = g.querySelector('#gkey');
+  g.querySelector('#gcopy').onclick = async e => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(idFmt(id)); }
+    catch (er) { const r = document.createRange(); r.selectNodeContents(g.querySelector('#gid')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch (e2) {} }
+    b.textContent = 'تم النسخ ✓'; setTimeout(() => b.textContent = 'نسخ الرقم', 1500);
+  };
+  if (navigator.share) { const sb = g.querySelector('#gshare'); sb.style.display = ''; sb.onclick = () => navigator.share({ text: txt }).catch(() => {}); }
+  key.addEventListener('input', () => msg.textContent = '');
+  g.querySelector('#gbtn').onclick = () => {
+    const k = key.value.replace(/\s+/g, '');
+    if (!k) { msg.textContent = 'الصق مفتاح التفعيل أولاً.'; return; }
+    if (!actValid(id, k)) { msg.textContent = 'المفتاح غير صحيح أو لا يخص هذا الجهاز.'; return; }
+    lsSet('tdk_act', k); g.remove(); unlocked = true; start();
+  };
+}
+function gateAndStart() {
+  const id = devId(), saved = lsGet('tdk_act');
+  if (saved && !ACT.revoked.includes(id) && actValid(id, saved)) { unlocked = true; start(); } else showGate(id);
+}
+gateAndStart();
 </script>
 </body>
 </html>
