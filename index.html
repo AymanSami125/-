@@ -124,6 +124,7 @@ footer{margin-top:28px;color:var(--dim);font-size:11.5px;line-height:1.8;text-al
 .lsecs summary{cursor:pointer;font-weight:700;padding:4px 0}
 .lsecs .ltxt{white-space:pre-line;line-height:1.95;margin:6px 0 4px}
 .seg button{font-size:13px}
+.trfail{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 #gate{position:fixed;inset:0;z-index:9999;background:radial-gradient(900px 420px at 85% -120px,rgba(45,212,167,.13),transparent 60%),var(--bg);
   display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow:auto}
 #gate .gbox{width:100%;max-width:360px;text-align:center}
@@ -580,14 +581,40 @@ async function viaMyMemory(text) { // بديل: MyMemory (حد 500 حرف للط
   }
   return out.join(' ');
 }
-async function toArabic(text) {
-  if (trCache.has(text)) return trCache.get(text);
-  let r = '';
-  try { r = await viaGoogle(text); } catch (e) { trErr = String(e && e.message || e); }
-  if (!hasAr(r)) { try { r = await viaMyMemory(text); } catch (e) { r = ''; } }
-  if (!hasAr(r)) return null;
-  trCache.set(text, r); trSave();
-  return r;
+const trWait = ms => new Promise(r => setTimeout(r, ms));
+const needTr = t => /[A-Za-z]{3,}/.test(t);
+const trPend = new Map(), trQ = []; let trRunning = false, trDownUntil = 0;
+async function trSingle(text) {
+  for (let k = 0; k < 2; k++) {
+    try { const r = await viaGoogle(text); if (hasAr(r)) return r; } catch (e) { trErr = String(e && e.message || e); }
+    if (k === 0) await trWait(1200);
+  }
+  try { const r = await viaMyMemory(text); if (hasAr(r)) return r; } catch (e) { /* لا شيء */ }
+  return null;
+}
+async function trWorker() {      // يترجم بالتسلسل (4 مقاطع في الطلب الواحد) حتى لا تحجبنا الخدمة
+  if (trRunning) return; trRunning = true;
+  try {
+    while (trQ.length) {
+      const batch = trQ.splice(0, 4); let res = null;
+      if (Date.now() < trDownUntil) { batch.forEach(b => { trPend.delete(b.t); b.resolve(null); }); continue; }   // الخدمة حاجبتنا: لا نكرر الفشل
+      if (batch.length > 1) { try { res = await viaGoogleBatch(batch.map(b => b.t)); } catch (e) { trErr = String(e && e.message || e); } }
+      for (let i = 0; i < batch.length; i++) {
+        const b = batch[i]; let r = res ? res[i] : null;
+        if (!r) r = await trSingle(b.t);
+        if (r) trCache.set(b.t, r); else trDownUntil = Date.now() + 8000;
+        trPend.delete(b.t); b.resolve(r || null);
+      }
+      trSave(); await trWait(250);
+    }
+  } finally { trRunning = false; }
+}
+function toArabic(text) {
+  if (trCache.has(text)) return Promise.resolve(trCache.get(text));
+  if (!needTr(text)) return Promise.resolve(text);
+  if (trPend.has(text)) return trPend.get(text);
+  const p = new Promise(resolve => trQ.push({ t: text, resolve }));
+  trPend.set(text, p); trWorker(); return p;
 }
 // بلوك: ترجمة عربية + النص الإنجليزي الأصلي قابل للفتح
 function trBlock(text, keys, idx) {
@@ -601,17 +628,26 @@ function trBlock(text, keys, idx) {
   return `<div class="trw"><p class="ex ar" data-ti="${i}">${body}</p>
     <details class="orig"><summary>عرض النص الإنجليزي الأصلي</summary><p class="ex">${hilite(text, keys)}</p></details></div>`;
 }
+function trAsk(el, it) {
+  toArabic(it.t).then(r => {
+    if (!el.isConnected) return;
+    if (r) { el.innerHTML = hilite(r, it.keys, true); return; }
+    el.innerHTML = `<span dir="ltr" style="display:block;text-align:left">${hilite(it.t, it.keys, true)}</span><span class="trfail">${navigator.onLine === false ? 'لا يوجد إنترنت، الترجمة تحتاج اتصالاً.' : 'تعذّرت الترجمة الآن.'} <button type="button" class="lab trretry">↻ إعادة المحاولة</button></span>`;
+    const bt = el.querySelector('.trretry');
+    if (bt) {   // زر واحد يعيد المحاولة لكل المقاطع الفاشلة في الشاشة
+      bt._go = () => { el.innerHTML = '<span class="spin">جاري الترجمة إلى العربية…</span>'; trAsk(el, it); };
+      bt.onclick = e => { e.preventDefault(); trDownUntil = 0; document.querySelectorAll('.trretry').forEach(x => x._go && x._go()); };
+    }
+  });
+}
 async function fillTr() {
   await trLoad();
   const els = Array.from(document.querySelectorAll('[data-ti]'));
   for (const el of els) {
     const it = TQ[+el.dataset.ti]; if (!it) continue;
     if (trCache.has(it.t)) { el.innerHTML = hilite(trCache.get(it.t), it.keys, true); continue; }
-    toArabic(it.t).then(r => {
-      if (!el.isConnected) return;
-      if (r) el.innerHTML = hilite(r, it.keys, true);
-      else { el.textContent = it.t; }
-    });
+    if (!needTr(it.t)) { el.innerHTML = hilite(it.t, it.keys, true); continue; }
+    trAsk(el, it);
   }
 }
 // تحميل ترجمة كل جمل النشرات مرة واحدة (بالإنترنت) ثم تعمل كلها بدون إنترنت
@@ -778,7 +814,7 @@ function evArea(r) {
 }
 
 const labCache = new Map();   // اسم الدواء -> {src, setid, text} أو null
-const labState = {};          // "a-b" -> 'loading' | {parts:[...]}
+const labState = {};          // "a-b" -> 'loading' | {data:[...]}
 
 const dmLink = n => `https://dailymed.nlm.nih.gov/dailymed/search.cfm?labeltype=all&query=${encodeURIComponent(n)}`;
 const dmSet = id => `https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=${encodeURIComponent(id)}`;
@@ -845,28 +881,29 @@ const hilite = (s, keys, full) => {
   return h;
 };
 
+function labPart(name, other, lab) {
+  if (!lab) return `<h4>نشرة ${esc(name)}: تعذّر الجلب.<a href="${dmLink(name)}" target="_blank" rel="noopener">ابحث في DailyMed ↗</a></h4>`;
+  const { hits, keys } = excerpt(lab.text, other);
+  const link = lab.setid ? dmSet(lab.setid) : dmLink(name);
+  let h = `<h4>نشرة ${esc(name)} — قسم التداخلات (${lab.src})<a href="${link}" target="_blank" rel="noopener">النشرة الكاملة ↗</a></h4>`;
+  h += hits.length
+    ? hits.map(x => trBlock(x.trim() + '.', keys)).join('')
+    : `<p class="labnote">النشرة لا تذكر «${esc(baseName(other))}» بالاسم (قد تذكره ضمن فئة دوائية). راجع القسم الكامل في الرابط.</p>`;
+  return h;
+}
 function labArea(r) {
   const k = r.a + '-' + r.b, st = labState[k];
   if (!st) return `<button class="lab" data-lab data-a="${r.a}" data-b="${r.b}">📄 نص النشرة الرسمية (DailyMed)</button>`;
   if (st === 'loading') return `<div class="labbox"><span class="spin">جاري جلب النشرة من DailyMed…</span></div>`;
-  return `<div class="labbox">${st.parts.join('')}<p class="labnote">النصوص من نشرات المصنّعين المعتمدة لدى FDA وقد لا تكون أحدث إصدار.</p></div>`;
+  const retry = st.data.some(x => !x.lab) ? `<button class="lab" data-lab data-a="${r.a}" data-b="${r.b}">↻ إعادة المحاولة</button>` : '';
+  return `<div class="labbox">${st.data.map(x => labPart(x.name, x.other, x.lab)).join('')}${retry}<p class="labnote">النصوص من نشرات المصنّعين المعتمدة لدى FDA وقد لا تكون أحدث إصدار.</p></div>`;
 }
 
 async function loadLabels(a, b) {
   const k = a + '-' + b; labState[k] = 'loading'; render();
   const A = S.drugs[a], B = S.drugs[b];
   const [la, lb] = await Promise.all([labelFor(A), labelFor(B)]);
-  const part = (name, other, lab) => {
-    if (!lab) return `<h4>نشرة ${esc(name)}: تعذّر الجلب.<a href="${dmLink(name)}" target="_blank" rel="noopener">ابحث في DailyMed ↗</a></h4>`;
-    const { hits, keys } = excerpt(lab.text, other);
-    const link = lab.setid ? dmSet(lab.setid) : dmLink(name);
-    let h = `<h4>نشرة ${esc(name)} — قسم التداخلات (${lab.src})<a href="${link}" target="_blank" rel="noopener">النشرة الكاملة ↗</a></h4>`;
-    h += hits.length
-      ? hits.map(s => trBlock(s.trim() + '.', keys)).join('')
-      : `<p class="labnote">النشرة لا تذكر «${esc(baseName(other))}» بالاسم (قد تذكره ضمن فئة دوائية). راجع القسم الكامل في الرابط.</p>`;
-    return h;
-  };
-  labState[k] = { parts: [part(A, B, la), part(B, A, lb)] };
+  labState[k] = { data: [{ name: A, other: B, lab: la }, { name: B, other: A, lab: lb }] };
   render();
 }
 
