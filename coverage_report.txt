@@ -1,5 +1,6 @@
-أدوية بلا نشرة سابقاً: 851 | وُجد لها قسم تداخلات: 232 | لم يوجد: 619
-جمل جديدة: 47 | أزواج جديدة: 103 | مجموع الجمل: 8031 (المترجم منها: 4336)
+ملف الإدخال المعتمد: tadakhul_dailymed 3.json | ملف الإخراج: tadakhul_dailymed_complete.json
+أدوية بلا نشرة سابقاً: 829 | وُجد لها قسم تداخلات: 211 | لم يوجد: 618
+جمل جديدة: 0 | أزواج جديدة: 0 | مجموع الجمل: 8031 (المترجم منها: 7626)
 
 لم توجد لها نشرة/قسم:
 Coumarin
@@ -504,7 +505,6 @@ Gemcitabine
 Gemtuzumab ozogamicin
 Temozolomide
 Naphazoline (ophthalmic)
-Floxuridine
 Mitomycin
 Plicamycin
 Streptozocin
