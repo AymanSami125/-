@@ -1,0 +1,651 @@
+أدوية بلا نشرة سابقاً: 1428 | وُجد لها قسم تداخلات: 781 | لم يوجد: 647
+جمل جديدة: 3648 | أزواج جديدة: 3977 | مجموع الجمل: 7984 (المترجم منها: 4336)
+
+لم توجد لها نشرة/قسم:
+Coumarin
+Histamine
+Imidazole
+Iodine
+Niacin
+Nitrous oxide
+Thiamine
+Urea
+Xanthine
+Tacrine
+Altretamine
+Aminoglutethimide
+Amobarbital
+Astemizole
+Benzocaine
+Bepridil
+Butabarbital
+Chloral hydrate
+Chlorpromazine
+Chlorpropamide
+Clofibrate
+Clotrimazole
+Dimercaprol
+Enflurane
+Enoxacin
+Glutethimide
+Guanethidine
+Halothane
+Lomefloxacin
+Loratadine
+Maprotiline
+Mesalazine
+Moclobemide
+Norfloxacin
+Oxymetazoline
+Aminosalicylic acid
+Papaverine
+Phenylbutazone
+Moxonidine
+Primidone
+Propantheline
+Sulfinpyrazone
+Terfenadine
+Thiabendazole
+Tolbutamide
+Tyramine
+Delavirdine
+Zopiclone
+Sorbitol
+Aldosterone
+Penicillamine
+Tubocurarine
+Uridine
+Kanamycin
+Phenylephrine
+Methoxamine
+Cyclopropane
+Pseudoephedrine
+Amyl Nitrite
+Neomycin
+Phenylpropanolamine
+Magnesium oxide
+Vitamin E
+Dideoxyadenosine
+Carbenicillin
+Isometheptene
+Sodium aurothiomalate
+Zinc
+Lithium cation
+Paraldehyde
+Triamcinolone
+Moricizine
+Halofantrine
+Tocainide
+Bezafibrate
+Pefloxacin
+Mibefradil
+Trovafloxacin
+Glucose oxidase
+Amprenavir
+Perindoprilat
+Magnesium hydroxide
+Sn-38
+Conivaptan
+Bazedoxifene
+Avasimibe
+Troleandomycin
+Cortisone
+Equilin
+Digitoxin
+Pancuronium
+Vitamin A
+Teniposide
+Riboflavin
+Telaprevir
+Gestodene
+Alatrofloxacin
+Ethchlorvynol
+Etretinate
+Dihydromorphine
+Quinupristin
+Activated charcoal
+Ramiprilat
+Trandolaprilat
+Dalfopristin
+Dirithromycin
+Roxithromycin
+Cisapride
+Isavuconazole
+Aluminum oxide
+Aluminum hydroxide
+Betrixaban
+Boceprevir
+Temsavir
+Desirudin
+Somatostatin
+Simeprevir
+Daclatasvir
+Dicoumarol
+Acenocoumarol
+Phenprocoumon
+Dasabuvir
+Lepirudin
+Valaciclovir
+Attapulgite
+Calcium glubionate anhydrous
+Kaolin
+Lactitol
+Magaldrate
+Troglitazone
+Sibutramine
+Abciximab
+Dexfenfluramine
+Bisacodyl
+Castor oil
+Glycerin
+Mineral oil
+Phenolphthalein
+Mepenzolate
+Polymyxin B
+Lorcaserin
+Mazindol
+Opium
+Albiglutide
+Salbutamol
+Alclometasone (topical)
+Aloe Vera Leaf
+Lipoic acid
+Amcinonide
+Anisindione
+Asparaginase Erwinia chrysanthemi
+Asparaginase Escherichia coli
+Benzthiazide
+Calaspargase pegol
+Chromium picolinate
+Cinoxacin
+Clobetasol (topical)
+Clocortolone (topical)
+Clofarabine
+Copanlisib
+Tetracosactide
+Desonide (topical)
+Desoximetasone (topical)
+Diclofenamide
+Dienestrol (topical)
+Diethylstilbestrol
+Diflorasone (topical)
+Estramustine
+Etacrynic acid
+Ethanol
+Fluocinonide (topical)
+Fluphenazine
+Flurandrenolide (topical)
+Garlic
+Gatifloxacin
+Ginseng
+Grepafloxacin
+Halcinonide (topical)
+Ulobetasol (topical)
+Hydroflumethiazide
+Indacaterol
+Interferon beta-1a
+Interferon beta-1b
+Isoprenaline
+Liotrix
+Mephentermine
+Mesoridazine
+Orciprenaline
+Metaraminol
+Metamfetamine
+Methdilazine
+Methotrimeprazine
+Methylcellulose
+Midostaurin
+Mipomersen
+Nalidixic acid
+Nicotinamide
+Omacetaxine mepesuccinate
+Peginterferon beta-1a
+Prednicarbate (topical)
+Prochlorperazine
+Promazine
+Propiomazine
+Plantago seed
+Quinestrol
+Ritodrine
+Sermorelin
+Somatrem
+Somatotropin
+Sparfloxacin
+Tagraxofusp
+Teprotumumab
+Thiethylperazine
+Tioguanine
+Thyrotropin alfa
+Torasemide
+Trichlormethiazide
+Trifluoperazine
+Triflupromazine
+Alimemazine
+Turmeric
+Acetohexamide
+Dichloralphenazone
+Ergometrine
+Isoetharine
+Levosalbutamol
+Methylergometrine
+Methysergide
+Pirbuterol
+Racepinephrine
+Acetylcholine
+Abarelix
+Alendronic acid
+Bacampicillin
+Cyanocobalamin
+Ezogabine
+Hydroxyzine
+Idarubicin
+Levacetylmethadol
+Meclofenamic acid
+Mecobalamin
+Nicotine
+Oxtriphylline
+Probucol
+Dextropropoxyphene
+Vismodegib
+Doxacurium
+Metocurine
+Mivacurium
+Physostigmine
+Pipecuronium
+Rapacuronium
+Amikacin
+Capreomycin
+Cetuximab
+Choline salicylate
+Echinacea
+Ferrous fumarate
+Linaclotide
+Netilmicin
+Panitumumab
+Paromomycin
+Plazomicin
+Rifampicin
+Tolevamer
+St. John's Wort
+Prucalopride
+Bifidobacterium longum infantis
+Bismuth subgallate
+Calcium glucoheptonate
+Vibrio cholerae CVD 103-HgR strain live antigen (live)
+Cloxacillin
+Ethotoin
+Tetraferric tricitrate decahydrate
+Indium In-111 oxyquinoline
+Lactobacillus acidophilus
+Magnesium glycinate
+Mephenytoin
+Methylphenobarbital
+Meticillin
+Methoxyflurane
+Mezlocillin
+Benzylpenicillin
+Phenoxymethylpenicillin
+Lactic acid
+Thiopental
+Ticarcillin
+Typhoid vaccine (live)
+Deserpidine
+Guanadrel
+Iloprost
+Levobetaxolol (ophthalmic)
+Metipranolol (ophthalmic)
+Penbutolol
+Antihemophilic factor, human recombinant
+Flunisolide
+Chenodeoxycholic acid
+Tegaserod
+Agalsidase beta
+Human adenovirus e serotype 4 strain cl-68578 antigen
+Alefacept
+Ambenonium
+Atezolizumab
+Bromfenac
+Candida albicans
+Frangula purshiana bark
+Cemiplimab
+Denosumab
+Dimethyl fumarate
+Durvalumab
+Efalizumab
+Fenoldopam
+Gallium chloride Ga-67
+Guanabenz
+Human papillomavirus type 11 L1 capsid protein antigen
+Hydralazine
+Influenza A virus A/California/7/2009 (H1N1)-like antigen (propiolactone inactivated)
+Influenza A virus A/Vietnam/1194/2004 (H5N1) antigen (formaldehyde inactivated)
+Ipilimumab
+Licorice
+Lusutrombopag
+Lyme disease vaccine (recombinant OspA)
+Measles virus vaccine live attenuated
+Meningococcal polysaccharide vaccine group C
+Minoxidil
+Mumps virus strain B level jeryl lynn live antigen
+Nivolumab
+Oxymetholone
+Pembrolizumab
+Pyridostigmine
+Rofecoxib
+Romosozumab
+Pfizer-BioNTech Covid-19 Vaccine
+Sipuleucel-T
+Iodide I-123
+Phenylbutyric acid
+Stanozolol
+Telbivudine
+Trimethaphan
+Tuberculin purified protein derivative
+Valdecoxib
+Varicella Zoster Vaccine (Recombinant)
+Yellow Fever Vaccine
+Alectinib
+Cholecalciferol
+Calcipotriol (topical)
+Dihydrotachysterol
+Phenyltoloxamine
+Cetirizine
+Diamorphine
+Iodipamide
+Iothalamic acid
+Ioxilan
+Niclosamide
+Coagulation Factor IX Human
+Dezocine
+Etidronic acid
+Pamidronic acid
+Strontium chloride Sr-89
+Uracil mustard
+Oxytetracycline
+Arbutamine
+Azatadine
+Belladonna
+Benzatropine
+Biperiden
+Brexanolone
+Carbamoylcholine (ophthalmic)
+Chlorcyclizine
+Cyclizine
+Demecarium (ophthalmic)
+Dexbrompheniramine
+Dimenhydrinate
+Diphenhydramine
+Doxylamine
+Flavoxate
+Guanidine
+Isoflurophate (ophthalmic)
+Orphenadrine
+Phenindamine
+Procyclidine
+Mepyramine
+Tripelennamine
+Triprolidine
+Omega-3 fatty acids
+Perflutren
+Antithrombin Alfa
+Antilymphocyte immunoglobulin (horse)
+Antithymocyte immunoglobulin (rabbit)
+Chlormezanone
+Clorazepic acid
+Ginkgo biloba
+Halazepam
+Interferon alfa-2a, Recombinant
+Interferon alfa-2b
+Interferon alfa-n1
+Interferon alfa-n3
+Interferon alfacon-1
+Interferon gamma-1b
+Muromonab
+Oxamniquine
+Peginterferon alfa-2b
+Pemoline
+Piperazine
+Cerivastatin
+Ivermectin
+Lesinurad
+Levobupivacaine
+Bacitracin
+Moxetumomab Pasudotox
+Oxitriptan
+Pentoxyverine
+Clofedanol
+Chlorphenesin
+Chlorzoxazone
+Fospropofol
+Kava
+Mebrofenin
+Paramethadione
+Phenacemide
+Phensuximide
+Trimethadione
+Valerian
+Yohimbine
+Anistreplase
+Chamomile
+Deoxycholic acid
+Drotrecogin alfa
+Tositumomab (I-131)
+Nepafenac (ophthalmic)
+Ramucirumab
+Reteplase
+Risedronic acid
+Streptokinase
+Tiludronic acid
+Tinzaparin
+Ardeparin
+Danaparoid
+Ginger
+Pectin
+Cefadroxil
+Cefradine
+Sulfadiazine
+Sulfamethizole
+Thallous Chloride
+Aurothioglucose
+Ethionamide
+Diiodohydroxyquinoline
+Zalcitabine
+Triethylenetetramine
+Goldenseal
+Calcium glycerophosphate
+Prasterone enantate
+Parathyroid hormone
+Testolactone
+Cyclandelate
+Isoxsuprine
+Nesiritide
+Nitrous acid
+Tolazoline
+Carfilzomib
+Ceftaroline fosamil
+Ceftolozane
+Ceftriaxone
+Laronidase
+Mecasermin
+Mecasermin rinfabate
+Sulfadoxine
+Rifamycin
+Creatine
+Lomustine
+Melatonin
+Trimetrexate
+Picosulfuric acid
+Cefamandole
+Cefmetazole
+Cefonicid
+Cefoperazone
+Microcrystalline cellulose
+Cefalotin
+Cefapirin
+Doripenem
+Loracarbef
+Novobiocin
+Spectinomycin
+Levomefolic acid
+Cromoglicic acid
+Ursodeoxycholic acid
+Conestat alfa
+Dactinomycin
+Denileukin diftitox
+Dipivefrin (ophthalmic)
+Docusate
+Dupilumab
+Dyphylline
+Artesunate
+Inulin
+Imiglucerase
+Ixekizumab
+Selenium
+Mogamulizumab
+Naxitamab
+Risankizumab
+Satralizumab
+Tildrakizumab
+Nedocromil
+Mestranol
+Paritaprevir
+Proparacaine (ophthalmic)
+Pegaptanib (ophthalmic)
+Pegademase
+Pegfilgrastim
+Peginesatide
+Phylloquinone
+Plecanatide
+Monopotassium phosphate
+Pyrimethamine
+Manganese (sulfate)
+Tipiracil
+Potassium perchlorate
+Dacarbazine
+Gemcitabine
+Gemtuzumab ozogamicin
+Temozolomide
+Naphazoline (ophthalmic)
+Floxuridine
+Mitomycin
+Plicamycin
+Streptozocin
+Oxybuprocaine (ophthalmic)
+Cinchocaine (topical)
+Capsicum
+Clove
+Brexucabtagene autoleucel
+Aminobenzoic acid
+Tetryzoline (nasal)
+Beta carotene
+Ammonium chloride
+Ferric carboxymaltose
+Ferric derisomaltose
+Hydroxyamphetamine (ophthalmic)
+Ipecac
+Melphalan flufenamide
+Saw palmetto
+Levmetamfetamine (nasal)
+Propylhexedrine (nasal)
+Xylometazoline (nasal)
+Nystatin
+Travoprost
+Mupirocin
+Gadoversetamide
+Bimatoprost
+Nitrazepam
+Vitamin D
+Ciclopirox
+Adapalene
+Etomidate
+Imiquimod
+Selenium Sulfide
+Ketotifen
+Chlorhexidine
+Tioconazole
+Aminocaproic acid
+Galactose
+Hydrocortisone butyrate
+Fluocinolone acetonide
+gamma-Aminobutyric acid
+Darbepoetin alfa
+Factor IX Complex (Human)
+Etidocaine
+Methyl salicylate (topical)
+Coenzyme M
+Chondroitin sulfate
+Dextrothyroxine
+Glucosamine
+Levamisole
+Bromotheophylline
+Pyrophosphoric acid
+Hyaluronic acid
+Cetylpyridinium (topical)
+Azelaic acid (topical)
+Octasulfur (topical)
+Bretylium
+Tilmanocept
+Resorcinol (topical)
+Silver nitrate (ophthalmic)
+Silver sulfadiazine (topical)
+Trioxsalen
+Azacitidine
+Belantamab mafodotin
+Axicabtagene ciloleucel
+Trastuzumab deruxtecan
+Obinutuzumab
+Selinexor
+Tafasitamab
+Aflibercept
+Clioquinol (topical)
+Thimerosal (topical)
+Medrysone (ophthalmic)
+Rimexolone (ophthalmic)
+Difluprednate (ophthalmic)
+Sulfacetamide (ophthalmic)
+Trifluridine
+Coal tar (topical)
+Hexachlorophene (topical)
+Benzalkonium (topical)
+Etelcalcetide
+Chorionic Gonadotropin (Human)
+Simethicone
+Copper oxodotreotide Cu-64
+Indium In-111 pentetreotide
+Gonadorelin
+Urofollitropin
+Filgrastim
+Samarium (153Sm) lexidronam
+Capromab pendetide
+Gadobenic acid
+Olaratumab
+Iopanoic acid
+Iopodic acid
+Tyropanoic acid
+Amrinone
+Digoxin Immune Fab (Ovine)
+Avelumab
+Clomifene
+Oxygen
+Oprelvekin
+Dehydrocholic acid
+Glatiramer
+Necitumumab
+Hexaminolevulinate
+Pyrantel
+Benzonatate
+Gadobutrol
+Gadopentetic acid
+Gadoteric acid
+Gadoteridol
+Gadoxetic acid
+Indium In-111 pentetate
+Enfuvirtide
+Sodium cellulose phosphate
+Milk thistle
+Dextrose, unspecified form
+Ferumoxsil
+Tetrofosmin
+Ergoloid mesylate
+Sodium iodide
