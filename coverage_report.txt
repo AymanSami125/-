@@ -1,14 +1,12 @@
-أدوية بلا نشرة سابقاً: 1428 | وُجد لها قسم تداخلات: 781 | لم يوجد: 647
-جمل جديدة: 3648 | أزواج جديدة: 3977 | مجموع الجمل: 7984 (المترجم منها: 4336)
+أدوية بلا نشرة سابقاً: 851 | وُجد لها قسم تداخلات: 232 | لم يوجد: 619
+جمل جديدة: 47 | أزواج جديدة: 103 | مجموع الجمل: 8031 (المترجم منها: 4336)
 
 لم توجد لها نشرة/قسم:
 Coumarin
 Histamine
 Imidazole
 Iodine
-Niacin
 Nitrous oxide
-Thiamine
 Urea
 Xanthine
 Tacrine
@@ -23,7 +21,6 @@ Chloral hydrate
 Chlorpromazine
 Chlorpropamide
 Clofibrate
-Clotrimazole
 Dimercaprol
 Enflurane
 Enoxacin
@@ -72,7 +69,6 @@ Sodium aurothiomalate
 Zinc
 Lithium cation
 Paraldehyde
-Triamcinolone
 Moricizine
 Halofantrine
 Tocainide
@@ -86,7 +82,6 @@ Perindoprilat
 Magnesium hydroxide
 Sn-38
 Conivaptan
-Bazedoxifene
 Avasimibe
 Troleandomycin
 Cortisone
@@ -144,12 +139,10 @@ Mepenzolate
 Polymyxin B
 Lorcaserin
 Mazindol
-Opium
 Albiglutide
 Salbutamol
 Alclometasone (topical)
 Aloe Vera Leaf
-Lipoic acid
 Amcinonide
 Anisindione
 Asparaginase Erwinia chrysanthemi
@@ -236,10 +229,8 @@ Acetylcholine
 Abarelix
 Alendronic acid
 Bacampicillin
-Cyanocobalamin
 Ezogabine
 Hydroxyzine
-Idarubicin
 Levacetylmethadol
 Meclofenamic acid
 Mecobalamin
@@ -254,12 +245,10 @@ Mivacurium
 Physostigmine
 Pipecuronium
 Rapacuronium
-Amikacin
 Capreomycin
 Cetuximab
 Choline salicylate
 Echinacea
-Ferrous fumarate
 Linaclotide
 Netilmicin
 Panitumumab
@@ -278,7 +267,6 @@ Ethotoin
 Tetraferric tricitrate decahydrate
 Indium In-111 oxyquinoline
 Lactobacillus acidophilus
-Magnesium glycinate
 Mephenytoin
 Methylphenobarbital
 Meticillin
@@ -317,7 +305,6 @@ Fenoldopam
 Gallium chloride Ga-67
 Guanabenz
 Human papillomavirus type 11 L1 capsid protein antigen
-Hydralazine
 Influenza A virus A/California/7/2009 (H1N1)-like antigen (propiolactone inactivated)
 Influenza A virus A/Vietnam/1194/2004 (H5N1) antigen (formaldehyde inactivated)
 Ipilimumab
@@ -326,12 +313,9 @@ Lusutrombopag
 Lyme disease vaccine (recombinant OspA)
 Measles virus vaccine live attenuated
 Meningococcal polysaccharide vaccine group C
-Minoxidil
 Mumps virus strain B level jeryl lynn live antigen
-Nivolumab
 Oxymetholone
 Pembrolizumab
-Pyridostigmine
 Rofecoxib
 Romosozumab
 Pfizer-BioNTech Covid-19 Vaccine
@@ -341,12 +325,10 @@ Phenylbutyric acid
 Stanozolol
 Telbivudine
 Trimethaphan
-Tuberculin purified protein derivative
 Valdecoxib
 Varicella Zoster Vaccine (Recombinant)
 Yellow Fever Vaccine
 Alectinib
-Cholecalciferol
 Calcipotriol (topical)
 Dihydrotachysterol
 Phenyltoloxamine
@@ -375,7 +357,6 @@ Cyclizine
 Demecarium (ophthalmic)
 Dexbrompheniramine
 Dimenhydrinate
-Diphenhydramine
 Doxylamine
 Flavoxate
 Guanidine
@@ -386,7 +367,6 @@ Procyclidine
 Mepyramine
 Tripelennamine
 Triprolidine
-Omega-3 fatty acids
 Perflutren
 Antithrombin Alfa
 Antilymphocyte immunoglobulin (horse)
@@ -407,7 +387,6 @@ Peginterferon alfa-2b
 Pemoline
 Piperazine
 Cerivastatin
-Ivermectin
 Lesinurad
 Levobupivacaine
 Bacitracin
@@ -465,7 +444,6 @@ Tolazoline
 Carfilzomib
 Ceftaroline fosamil
 Ceftolozane
-Ceftriaxone
 Laronidase
 Mecasermin
 Mecasermin rinfabate
@@ -518,7 +496,6 @@ Peginesatide
 Phylloquinone
 Plecanatide
 Monopotassium phosphate
-Pyrimethamine
 Manganese (sulfate)
 Tipiracil
 Potassium perchlorate
@@ -538,7 +515,6 @@ Clove
 Brexucabtagene autoleucel
 Aminobenzoic acid
 Tetryzoline (nasal)
-Beta carotene
 Ammonium chloride
 Ferric carboxymaltose
 Ferric derisomaltose
@@ -555,9 +531,7 @@ Mupirocin
 Gadoversetamide
 Bimatoprost
 Nitrazepam
-Vitamin D
 Ciclopirox
-Adapalene
 Etomidate
 Imiquimod
 Selenium Sulfide
@@ -603,7 +577,6 @@ Thimerosal (topical)
 Medrysone (ophthalmic)
 Rimexolone (ophthalmic)
 Difluprednate (ophthalmic)
-Sulfacetamide (ophthalmic)
 Trifluridine
 Coal tar (topical)
 Hexachlorophene (topical)
@@ -648,4 +621,3 @@ Dextrose, unspecified form
 Ferumoxsil
 Tetrofosmin
 Ergoloid mesylate
-Sodium iodide
