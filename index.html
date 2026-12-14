@@ -119,6 +119,11 @@ footer{margin-top:28px;color:var(--dim);font-size:11.5px;line-height:1.8;text-al
 .seg{display:flex;gap:6px;margin:0 0 12px}
 .seg button{flex:1;padding:11px 8px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
 .seg button.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ltab{white-space:pre-line;line-height:1.95}
+.lsecs details{border-top:1px solid var(--border);padding:8px 0}
+.lsecs summary{cursor:pointer;font-weight:700;padding:4px 0}
+.lsecs .ltxt{white-space:pre-line;line-height:1.95;margin:6px 0 4px}
+.seg button{font-size:13px}
 </style>
 </head>
 <body>
@@ -189,7 +194,8 @@ async function loadDB() {
   [[d.u, 0], [d.n, 1], [d.o, 2], [d.m, 3]].forEach(([arr, lv]) => {
     for (let i = 0; i < arr.length; i += 2) S.pairs.set(arr[i] * 65536 + arr[i + 1], lv);
   });
-  S.lm = null; S.pg = null;
+  S.lm = null; S.pg = null; S.lb = null;
+  try { const lb = await fetchJSON('labels.json'); if (lb && lb.v === 1 && lb.drugs) S.lb = lb; } catch (e) { /* اختياري */ }
   try { const pg = await fetchJSON('pregnancy.json'); if (pg && pg.v === 1 && Array.isArray(pg.items) && pg.idx) S.pg = pg; } catch (e) { /* اختياري */ }
   try { const lm = await fetchJSON('lactmed.json'); if (lm && lm.v === 1 && Array.isArray(lm.items) && lm.idx) S.lm = lm; } catch (e) { /* اختياري */ }
   try {   // DailyMed اختياري: لو فشل يبقى DDInter شغّال
@@ -290,7 +296,7 @@ function render() {
       h += `<button class="ghost" id="share">مشاركة النتيجة كنص</button>`;
     }
   }
-  if (S.dm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="exAr">⬆ تصدير الترجمة (للمطوّر)</button></div>`;
+  if (S.dm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="dlAr">🌐 ترجمة نشرات DailyMed (للمطوّر)</button> <button id="exAr">⬆ تصدير الترجمة</button></div><div class="prog" id="progAr"></div>`;
   if (S.lm && (adminOn || location.hash === '#admin')) h += `<div class="small"><button id="lmTr">🌐 ترجمة الرضاعة (للمطوّر)</button> <button id="lmEx">⬆ تصدير الرضاعة</button></div><div class="prog" id="progLm"></div>`;
   app.innerHTML = h;
 
@@ -355,6 +361,66 @@ function lactCard(id) {
   return `<div class="card lact"><h4>🤱 الاستخدام أثناء الرضاعة · LactMed</h4>${lactBlock(it.s, ix + ':s')}
     ${sec('i', 'تأثيره على الرضيع', it.i)}${sec('l', 'تأثيره على الحليب', it.l)}${sec('a', 'بدائل يمكن النظر فيها', it.a)}
     <p class="labnote" style="margin-top:10px">المصدر: LactMed (NLM)${it.d ? ' · آخر مراجعة ' + esc(it.d) : ''}</p></div>`;
+}
+
+/* ---------- النشرة (جاهزة داخل التطبيق + جلب مباشر لغيرها) ---------- */
+const lbState = {};   // id -> 'loading' | {i,p,l,src,setid} | 'none'
+function sectionsFromSPL(xml) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml'), out = {};
+  const want = { '34073-7': 'i', '42228-7': 'p', '77290-5': 'l', '34080-2': 'l' };
+  for (const sec of doc.getElementsByTagName('section')) {
+    for (const ch of sec.children) {
+      if (ch.localName === 'code') {
+        const k = want[ch.getAttribute('code')];
+        if (k && !out[k]) { const t = sec.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 40) out[k] = t.slice(0, 7000); }
+        break;
+      }
+    }
+  }
+  return out;
+}
+async function liveDrugLabel(name) {
+  const nm = baseName(name);
+  try {
+    const list = await getJSON(`${DM}spls.json?drug_name=${encodeURIComponent(nm)}&name_type=g&pagesize=8`);
+    for (const d of (list.data || []).slice(0, 3)) {
+      const secs = sectionsFromSPL(await getText(`${DM}spls/${d.setid}.xml`));
+      if (secs.i || secs.p || secs.l) return { ...secs, src: 'DailyMed', setid: d.setid };
+    }
+  } catch (e) { /* ننتقل للبديل */ }
+  try {
+    const j = await getJSON(`https://api.fda.gov/drug/label.json?search=openfda.generic_name:%22${encodeURIComponent(nm)}%22&limit=1`);
+    const r = (j.results || [])[0];
+    if (r) {
+      const f = a => a ? a.join(' ').replace(/\s+/g, ' ').trim().slice(0, 7000) : '';
+      const o = { i: f(r.drug_interactions), p: f(r.pregnancy), l: f(r.lactation || r.nursing_mothers), src: 'openFDA', setid: r.set_id };
+      if (o.i || o.p || o.l) return o;
+    }
+  } catch (e) { /* لا شيء */ }
+  return null;
+}
+function labelCard(id) {
+  const key = S.lb && S.lb.idx[lmNorm(S.drugs[id])], d = key && S.lb.drugs[key];
+  if (d) {
+    return `<div class="card lact"><h4 style="margin:0 0 4px">📄 نشرة الدواء · DailyMed</h4>
+      <p class="labnote" style="margin:0 0 8px;direction:ltr;text-align:left">${esc(d.pk)}</p>
+      <div class="lsecs">${d.secs.map((x, i) => `<details ${i === 0 ? 'open' : ''}><summary>${esc(x[0])}</summary><div class="ltxt">${esc(x[1])}</div></details>`).join('')}</div>
+      <p class="labnote" style="margin-top:10px"><a href="${dmSet(d.sid)}" target="_blank" rel="noopener">النص الإنجليزي الكامل على DailyMed ↗</a></p></div>`;
+  }
+  const st = lbState[id];
+  if (st === 'loading') return `<div class="card"><span class="spin">جاري جلب النشرة من DailyMed…</span></div>`;
+  if (st === 'none') return `<div class="card"><p class="labnote">تعذّر جلب النشرة.</p><button class="lab" data-lbget="${id}">إعادة المحاولة</button> <a class="lab" href="${dmLink(S.drugs[id])}" target="_blank" rel="noopener">ابحث في DailyMed ↗</a></div>`;
+  if (st) {
+    const sec = (t, x) => x ? `<details open><summary>${t}</summary>${lactBlock(x, null)}</details>` : '';
+    return `<div class="card lact"><h4 style="margin:0 0 4px">📄 نشرة الدواء · ${esc(st.src)}</h4><div class="lsecs">${sec('التداخلات الدوائية', st.i)}${sec('الحمل', st.p)}${sec('الرضاعة', st.l)}</div>
+      <p class="labnote" style="margin-top:10px"><a href="${st.setid ? dmSet(st.setid) : dmLink(S.drugs[id])}" target="_blank" rel="noopener">النشرة الكاملة ↗</a></p></div>`;
+  }
+  return `<div class="card"><button class="lab" data-lbget="${id}">📄 جلب نشرة ${esc(S.drugs[id])} من DailyMed</button></div>`;
+}
+async function getDrugLabel(id) {
+  lbState[id] = 'loading'; render();
+  const r = await liveDrugLabel(S.drugs[id]);
+  lbState[id] = r || 'none'; render();
 }
 
 /* ---------- الحمل (تصنيف FDA) ---------- */
@@ -434,11 +500,12 @@ function renderProfile() {
   if (!ADJ) buildAdj();
   let h = `<button class="pback" id="pback">→ رجوع للبحث</button>
     <div class="ptitle">${esc(S.drugs[prof])}</div>
-    <div class="seg" style="margin-top:12px">${[['int', 'التداخلات'], ['preg', 'الحمل'], ['lact', 'الرضاعة']].map(([k, t]) => `<button data-pt="${k}" class="${ptab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-  h += ptab === 'preg' ? pregCard(prof) : ptab === 'lact' ? lactCard(prof) : intSection();
+    <div class="seg" style="margin-top:12px">${[['int', 'التداخلات'], ['preg', 'الحمل'], ['lact', 'الرضاعة'], ['lab', 'النشرة']].map(([k, t]) => `<button data-pt="${k}" class="${ptab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  h += ptab === 'preg' ? pregCard(prof) : ptab === 'lact' ? lactCard(prof) : ptab === 'lab' ? labelCard(prof) : intSection();
   app.innerHTML = h;
   $('#pback').onclick = () => { prof = null; render(); window.scrollTo(0, 0); };
   app.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { ptab = b.dataset.pt; render(); window.scrollTo(0, 0); });
+  app.querySelectorAll('[data-lbget]').forEach(b => b.onclick = () => getDrugLabel(+b.dataset.lbget));
   const pd = $('#padd'); if (pd) pd.onclick = () => { if (!selected.includes(prof)) selected.push(prof); results = null; prof = null; mode = 'multi'; render(); window.scrollTo(0, 0); };
   const pa = $('#pall'); if (pa) pa.onclick = () => { pFilter = -1; pLimit = 40; render(); };
   const pm = $('#pmore'); if (pm) pm.onclick = () => { pLimit += 40; render(); };
@@ -557,7 +624,7 @@ async function downloadAllAr() {
       const t = x.length > 600 ? x.slice(0, 600) + '…' : x;
       if (!trCache.has(t)) todo.push(t);
     });
-    const LIMIT = 300;                      // عدد الجمل في كل ضغطة (طلبات قليلة وبطيئة حتى لا يحظرك Google)
+    const LIMIT = 100000;                   // يكمل تلقائياً حتى ينتهي أو تتوقف الخدمة
     const batch = todo.slice(0, LIMIT), total = todo.length;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     let done = 0, pos = 0, blocked = false;
