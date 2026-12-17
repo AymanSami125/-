@@ -1,4 +1,4 @@
-const CACHE = 'tadakhul-v26';
+const CACHE = 'tadakhul-v27';
 const FONTS = 'tadakhul-fonts';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ddinter.json'];
 const OPTIONAL = ['labels.json', 'pregnancy.json', 'lactmed.json', 'tadakhul_dailymed.json'];
