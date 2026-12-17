@@ -1,18 +1,29 @@
-const CACHE = 'tadakhul-v24';
+const CACHE = 'tadakhul-v25';
+const FONTS = 'tadakhul-fonts';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ddinter.json'];
 const OPTIONAL = ['labels.json', 'pregnancy.json', 'lactmed.json', 'tadakhul_dailymed.json'];
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   // ملفات البيانات الاختيارية تُخزَّن عند التثبيت أيضاً (إن وُجدت) حتى يعمل التطبيق بدون إنترنت من أول مرة
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => Promise.all(OPTIONAL.map(f => c.add(f).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== FONTS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  // الخطوط: من الكاش فوراً ثم تُحدَّث في الخلفية، فتعمل بدون إنترنت بعد أول تحميل
+  if (FONT_HOSTS.includes(u.hostname)) {
+    e.respondWith(caches.open(FONTS).then(c => c.match(e.request).then(hit => {
+      const net = fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') c.put(e.request, r.clone()); return r; }).catch(() => hit);
+      return hit || net;
+    })));
+    return;
+  }
   // طلبات DailyMed/openFDA وغيرها من خارج التطبيق تمرّ مباشرة بدون تخزين
-  if (e.request.method !== 'GET' || u.origin !== self.location.origin) return;
+  if (u.origin !== self.location.origin) return;
   // ملفات البيانات: نجلب الأحدث من الشبكة أولاً (حتى تظهر التحديثات فوراً)، وبدون إنترنت نستعمل المخزَّن
   if (u.pathname.endsWith('.json') && !u.pathname.endsWith('manifest.json')) {
     e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
