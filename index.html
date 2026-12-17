@@ -382,6 +382,40 @@ details[open]>:not(summary){animation:rise .3s var(--ease) both}
 @keyframes spk{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
 .logo{cursor:pointer}
 @media (prefers-reduced-motion:reduce){.aura b,.sp-p,#splash::before,.sp-t,.sp-ring .r2{animation:none!important}.aura b{display:none}}
+
+/* ===== الجولة الثالثة: عمق ثلاثي الأبعاد + توقيع ذهبي فخم ===== */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+header{position:relative}
+.orbit{position:absolute;left:50%;top:52px;width:206px;height:206px;margin:-103px 0 0 -103px;perspective:700px;pointer-events:none;z-index:0;
+  transform-style:preserve-3d;transform:rotateX(calc(var(--ny,0)*-16deg)) rotateY(calc(var(--nx,0)*16deg));transition:transform .25s ease-out}
+.orbit i{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);transform-style:preserve-3d;
+  animation:orb var(--d) linear infinite;box-shadow:0 0 18px -6px var(--c)}
+.orbit i::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--c);box-shadow:0 0 14px 2px var(--c)}
+@keyframes orb{from{transform:rotateX(var(--tx)) rotateY(var(--ty)) rotateZ(0)}to{transform:rotateX(var(--tx)) rotateY(var(--ty)) rotateZ(360deg)}}
+body.inner .orbit{display:none}
+@media (max-width:360px){.orbit{top:46px}}
+.logo{position:relative;z-index:1;translate:calc(var(--nx,0)*7px) calc(var(--ny,0)*7px);transition:translate .25s ease-out}
+.aura i{translate:calc(var(--nx,0)*-26px) calc(var(--ny,0)*-26px);transition:translate .5s ease-out}
+@keyframes flip3d{from{opacity:0;transform:perspective(900px) rotateX(-26deg) translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+#app.swap .card{animation:flip3d .75s var(--ease) both;transform-origin:50% 0}
+.prow:hover{transform:perspective(900px) translateY(-3px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.summary{transition:transform .25s ease-out}
+@keyframes spLogo{from{opacity:0;transform:perspective(700px) rotateY(-110deg) scale(.55);filter:blur(10px)}to{opacity:1;transform:perspective(700px) rotateY(0);filter:none}}
+
+footer{perspective:700px}
+.credit{display:inline-block;position:relative;margin-top:18px;padding:11px 28px;border-radius:999px;font-size:14.5px;font-weight:700;
+  background:linear-gradient(100deg,#9c6f1e 0%,#f6e3a1 22%,#E8C468 42%,#fff6cf 54%,#c9962f 76%,#9c6f1e 100%);background-size:260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4.5s linear infinite;
+  transition:transform .2s ease-out;transform-style:preserve-3d;cursor:pointer;
+  filter:drop-shadow(0 0 8px rgba(232,196,104,.35))}
+.credit::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--ang),rgba(232,196,104,.12) 0 50%,#E8C468 72%,#fff6cf 84%,rgba(232,196,104,.12) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:angspin 3.6s linear infinite}
+@keyframes angspin{to{--ang:360deg}}
+.credit::after{content:"\2726";position:absolute;top:-9px;inset-inline-end:14px;font-size:15px;color:#fff1b8;-webkit-text-fill-color:#fff1b8;
+  text-shadow:0 0 10px #E8C468;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.orbit i,.credit,.credit::before,.credit::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1480,6 +1514,67 @@ gateAndStart();
   function close() { if (done) return; done = true; sp.classList.add('out'); setTimeout(function () { sp.remove(); }, 1000); }
   sp.addEventListener('click', close);
   setTimeout(close, 3300);
+})();
+</script>
+
+<script>
+/* الجولة الثالثة: عمق 3D + توقيع المُعِدّ */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement, hdr = document.querySelector('header');
+
+  /* حلقات مدارية ثلاثية الأبعاد خلف اللوغو */
+  if (hdr && !reduce) {
+    var o = document.createElement('div'); o.className = 'orbit'; o.setAttribute('aria-hidden', 'true');
+    [['#3FC7A5', '72deg', '0deg', '9s'], ['#E8C468', '72deg', '60deg', '13s'], ['#6BA8EC', '72deg', '-60deg', '17s']].forEach(function (a) {
+      var i = document.createElement('i'); i.style.cssText = '--c:' + a[0] + ';--tx:' + a[1] + ';--ty:' + a[2] + ';--d:' + a[3]; o.appendChild(i);
+    });
+    hdr.insertBefore(o, hdr.firstChild);
+  }
+
+  /* بارالاكس: يتبع الإصبع/الماوس وميلان الجوال */
+  var pr = 0;
+  function setN(x, y) {
+    if (pr) return;
+    pr = requestAnimationFrame(function () { pr = 0; root.style.setProperty('--nx', x.toFixed(3)); root.style.setProperty('--ny', y.toFixed(3)); });
+  }
+  var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
+  if (!reduce) {
+    addEventListener('pointermove', function (e) { setN(clamp((e.clientX / innerWidth - .5) * 2), clamp((e.clientY / innerHeight - .5) * 2)); }, { passive: true });
+    addEventListener('deviceorientation', function (e) { if (e.gamma == null) return; setN(clamp(e.gamma / 35), clamp(((e.beta || 45) - 45) / 35)); }, { passive: true });
+
+    /* ميلان ثلاثي الأبعاد لصفوف الأدوية عند تمرير المؤشر */
+    document.addEventListener('pointermove', function (e) {
+      var c = e.target.closest && e.target.closest('.prow'); if (!c || e.pointerType === 'touch') return;
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 7 + 'deg');
+      c.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 7 + 'deg');
+    }, { passive: true });
+    document.addEventListener('pointerout', function (e) {
+      var c = e.target.closest && e.target.closest('.prow'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }
+    }, { passive: true });
+  }
+
+  /* توقيع «إعداد الصيدلاني»: ميلان 3D + شرارات ذهبية عند اللمس */
+  var cr = document.querySelector('.credit');
+  if (cr && !reduce) {
+    cr.addEventListener('pointermove', function (e) {
+      var r = cr.getBoundingClientRect();
+      cr.style.transform = 'perspective(500px) rotateY(' + (((e.clientX - r.left) / r.width - .5) * 22).toFixed(1) + 'deg) rotateX(' + ((.5 - (e.clientY - r.top) / r.height) * 22).toFixed(1) + 'deg) scale(1.05)';
+    });
+    cr.addEventListener('pointerleave', function () { cr.style.transform = ''; });
+    cr.addEventListener('click', function () {
+      var r = cr.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, cols = ['#E8C468', '#fff1b8', '#3FC7A5'];
+      for (var i = 0; i < 22; i++) {
+        var a = Math.PI * 2 * i / 22, d = 50 + Math.random() * 90, s = document.createElement('span');
+        s.className = 'spk';
+        s.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * d + 'px;--y:' + Math.sin(a) * d * .7 + 'px;--c:' + cols[i % 3];
+        document.body.appendChild(s); setTimeout(function (n) { n.remove(); }.bind(null, s), 900);
+      }
+      if (navigator.vibrate) { try { navigator.vibrate([10, 40, 10]); } catch (x) {} }
+    });
+  }
 })();
 </script>
 </body>
