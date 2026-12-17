@@ -416,6 +416,55 @@ footer{perspective:700px}
   text-shadow:0 0 10px #E8C468;animation:twinkle 2.6s ease-in-out infinite}
 @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){.orbit i,.credit,.credit::before,.credit::after{animation:none!important}}
+
+/* ===== الجولة الرابعة: واجهة التفعيل الفخمة + ضوء المؤشر + احتفال الفتح ===== */
+.cglow{position:fixed;left:0;top:0;width:480px;height:480px;margin:-240px 0 0 -240px;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,color-mix(in srgb,var(--accent) 17%,transparent),transparent 65%);transform:translate(var(--gx,50vw),var(--gy,28vh));transition:transform .4s ease-out}
+.search{position:relative}
+.search::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.6px;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:conic-gradient(from var(--ang),transparent 0 55%,var(--accent) 78%,#E8C468 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:angspin 3s linear infinite}
+.search:focus-within::before{opacity:1}
+.seg::before{box-shadow:0 0 0 1px var(--border2),0 4px 10px -6px rgba(0,0,0,.25),0 0 20px -6px var(--accent-line)}
+#app.swap .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;clip-path:inset(0 round var(--r));
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-130%);animation:gloss 1.2s .4s ease-out forwards}
+@keyframes gloss{to{transform:translateX(130%)}}
+#app.swap .ptitle{animation:spTitle .9s var(--ease) both}
+
+/* واجهة التفعيل */
+#gate .gbox{position:relative;padding:34px 22px 26px;border-radius:30px;transform:perspective(900px) rotateY(calc(var(--nx,0)*8deg)) rotateX(calc(var(--ny,0)*-8deg));
+  transition:transform .25s ease-out;background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 40px 80px -30px rgba(0,0,0,.55),0 0 0 1px var(--border);animation:gIn 1.1s var(--ease) both}
+@keyframes gIn{from{opacity:0;translate:0 34px;scale:.93;filter:blur(10px)}}
+#gate .gbox::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;
+  background:conic-gradient(from var(--ang),rgba(232,196,104,.1) 0 45%,#E8C468 70%,#fff6cf 82%,#3FC7A5 92%,rgba(232,196,104,.1) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:angspin 4.5s linear infinite}
+#gate .glogo{position:relative;z-index:1}
+#gate .orbit{top:90px}
+#gate .gbox>:not(.glogo):not(h2):not(.orbit):not(.glk){animation:rise .8s var(--ease) both;animation-delay:calc(var(--k,0)*.09s + .25s)}
+#gate.hold *{animation-play-state:paused!important}
+#gate .gid{background-image:linear-gradient(100deg,var(--text) 30%,#E8C468 50%,var(--text) 70%),linear-gradient(var(--surface),var(--surface));
+  background-size:260% 100%,100% 100%;-webkit-background-clip:text,border-box;background-clip:text,border-box;-webkit-text-fill-color:transparent;animation:shine 5s linear infinite}
+#gate button:not(.g2){background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;
+  animation:sweep 3.5s 1.5s ease-in-out infinite;box-shadow:0 12px 26px -12px var(--accent)}
+.glk{position:absolute;top:128px;left:calc(50% + 32px);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;z-index:2;
+  background:linear-gradient(145deg,#f6e3a1,#c9962f);color:#3a2705;box-shadow:0 8px 18px -6px rgba(0,0,0,.5),0 0 18px rgba(232,196,104,.6);animation:pop .7s .9s var(--ease) both}
+.glk svg{width:20px;height:20px}
+.glk .sh{transform-box:fill-box;transform-origin:100% 100%;animation:shackle 4.5s 2s ease-in-out infinite}
+@keyframes shackle{0%,68%,100%{transform:none}78%{transform:translateY(-3px) rotate(-16deg)}88%{transform:translateY(-1px) rotate(6deg)}}
+
+/* احتفال التفعيل */
+#bang{position:fixed;inset:0;z-index:10001;pointer-events:none;display:grid;place-items:center;overflow:hidden}
+.bg-f{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(232,196,104,.6),rgba(63,199,165,.2) 40%,transparent 65%);animation:bflash 1.2s ease-out forwards}
+@keyframes bflash{from{opacity:1}to{opacity:0}}
+.bg-r{position:absolute;width:24px;height:24px;border-radius:50%;border:3px solid #E8C468;box-shadow:0 0 30px #E8C468;animation:bring 1.3s ease-out forwards}
+.bg-r+.bg-r{border-color:#3FC7A5;box-shadow:0 0 30px #3FC7A5;animation-delay:.18s}
+@keyframes bring{to{transform:scale(45);opacity:0}}
+.bg-c{position:relative;padding:14px 34px;border-radius:999px;font-size:20px;font-weight:700;color:#3a2705;background:linear-gradient(145deg,#fff1b8,#E8C468 60%,#b88a2c);
+  box-shadow:0 20px 50px -10px rgba(0,0,0,.5),0 0 40px rgba(232,196,104,.7);animation:pop .6s .15s var(--ease) both,bout .5s 1.5s ease-in forwards}
+@keyframes bout{to{opacity:0;transform:scale(1.2) translateY(-20px)}}
+.spk{z-index:10002}
+@media (prefers-reduced-motion:reduce){.search::before,#gate .gbox::before,#gate .gid,#gate button,.glk .sh{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1575,6 +1624,75 @@ gateAndStart();
       if (navigator.vibrate) { try { navigator.vibrate([10, 40, 10]); } catch (x) {} }
     });
   }
+})();
+</script>
+
+<script>
+/* الجولة الرابعة: تفعيل فخم + ضوء المؤشر + احتفال */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+
+  /* ضوء ناعم يتبع المؤشر/الإصبع في كل الصفحات */
+  var cg = document.createElement('div'); cg.className = 'cglow'; cg.setAttribute('aria-hidden', 'true');
+  var au = document.querySelector('.aura'); document.body.insertBefore(cg, au ? au.nextSibling : document.body.firstChild);
+  var gr = 0;
+  addEventListener('pointermove', function (e) {
+    if (gr) return;
+    gr = requestAnimationFrame(function () { gr = 0; cg.style.setProperty('--gx', e.clientX + 'px'); cg.style.setProperty('--gy', e.clientY + 'px'); });
+  }, { passive: true });
+
+  function sparks(cx, cy, n, far) {
+    var cols = ['#E8C468', '#fff1b8', '#3FC7A5', '#ffffff'];
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI * 2 * i / n + rnd(-.15, .15), d = rnd(far * .4, far), s = document.createElement('span');
+      s.className = 'spk';
+      s.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * d + 'px;--y:' + Math.sin(a) * d + 'px;--c:' + cols[i % 4];
+      document.body.appendChild(s); setTimeout(function (m) { m.remove(); }.bind(null, s), 900);
+    }
+  }
+  function bang() {
+    if (reduce) return;
+    var b = document.createElement('div'); b.id = 'bang';
+    b.innerHTML = '<div class="bg-f"></div><div class="bg-r"></div><div class="bg-r"></div><div class="bg-c">✓ تم التفعيل</div>';
+    document.body.appendChild(b);
+    sparks(innerWidth / 2, innerHeight / 2, 44, Math.min(innerWidth, 520) * .75);
+    if (navigator.vibrate) { try { navigator.vibrate([20, 50, 20, 50, 40]); } catch (x) {} }
+    setTimeout(function () { b.remove(); }, 2100);
+  }
+
+  /* تجميل شاشة التفعيل */
+  function dress(g) {
+    var box = g.querySelector('.gbox'); if (!box || g._d) return; g._d = 1;
+    if (!reduce) {
+      var a = document.createElement('div'); a.className = 'aura'; a.setAttribute('aria-hidden', 'true'); a.innerHTML = '<i></i><i></i>';
+      for (var i = 0; i < 22; i++) { var p = document.createElement('b'), s = rnd(3, 7);
+        p.style.cssText = 'left:' + rnd(2, 98) + '%;width:' + s + 'px;height:' + s + 'px;--dx:' + rnd(-40, 40) + 'px;animation-duration:' + rnd(10, 22) + 's;animation-delay:-' + rnd(0, 18) + 's'; a.appendChild(p); }
+      g.insertBefore(a, g.firstChild);
+      var o = document.createElement('div'); o.className = 'orbit'; o.setAttribute('aria-hidden', 'true');
+      [['#3FC7A5', '0deg', '9s'], ['#E8C468', '60deg', '13s'], ['#6BA8EC', '-60deg', '17s']].forEach(function (c) {
+        var r = document.createElement('i'); r.style.cssText = '--c:' + c[0] + ';--tx:72deg;--ty:' + c[1] + ';--d:' + c[2]; o.appendChild(r); });
+      box.insertBefore(o, box.firstChild);
+    }
+    var lk = document.createElement('div'); lk.className = 'glk'; lk.setAttribute('aria-hidden', 'true');
+    lk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="currentColor" stroke="none"/><path class="sh" d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    box.appendChild(lk);
+    Array.prototype.forEach.call(box.children, function (c, i) { c.style.setProperty('--k', i); });
+    var sp = document.getElementById('splash');
+    if (sp && !reduce) {
+      g.classList.add('hold');
+      new MutationObserver(function () { if (sp.classList.contains('out') || !sp.isConnected) g.classList.remove('hold'); }).observe(sp, { attributes: true });
+      setTimeout(function () { g.classList.remove('hold'); }, 4500);
+    }
+  }
+  var g0 = document.getElementById('gate'); if (g0) dress(g0);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      m.addedNodes.forEach(function (n) { if (n.id === 'gate') dress(n); });
+      m.removedNodes.forEach(function (n) { if (n.id === 'gate') bang(); });
+    });
+  }).observe(document.body, { childList: true });
 })();
 </script>
 </body>
