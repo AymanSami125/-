@@ -507,6 +507,16 @@ footer::before{content:"";display:block;width:140px;height:1px;margin:0 auto 20p
 @keyframes capFly{0%{opacity:0;transform:translate3d(0,0,0) rotateZ(var(--r0)) rotateX(0) rotateY(0)}12%{opacity:.55}88%{opacity:.5}
   100%{opacity:0;transform:translate3d(var(--dx),-125vh,0) rotateZ(var(--r1)) rotateX(360deg) rotateY(200deg)}}
 @media (prefers-reduced-motion:reduce){.cap{display:none}#bar b{animation:none!important}}
+
+/* ===== محرك ثلاثي الأبعاد حقيقي: جزيء دوّار + كوكبة + غبار سحري ===== */
+.fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#splash .fxc{position:absolute;z-index:0}
+.mol{position:absolute;left:50%;top:52px;width:min(94vw,430px);height:340px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
+body.inner .mol{display:none}
+#trail{position:fixed;inset:0;width:100%;height:100%;z-index:9990;pointer-events:none}
+#alarm{position:fixed;inset:0;z-index:9995;pointer-events:none;box-shadow:inset 0 0 150px 34px rgba(240,60,80,.62);opacity:0;animation:alarm 1.5s ease-out forwards}
+@keyframes alarm{0%{opacity:0}14%{opacity:1}34%{opacity:.2}54%{opacity:.9}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fxc,.mol,#trail{display:none}}
 </style>
 </head>
 <body>
@@ -1783,6 +1793,136 @@ gateAndStart();
       var c = e.target.closest && e.target.closest('.card:not(.prow)'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); }
     }, { passive: true });
   }
+})();
+</script>
+
+<script>
+/* محرك 3D: إسقاط منظوري حقيقي، ترتيب عمق، إضاءة، تفاعل مع اللمس والميلان */
+(function () {
+  'use strict';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var dark = !(window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+  var TE = dark ? '63,199,165' : '15,118,110', GO = dark ? '232,196,104' : '176,126,22', BL = dark ? '107,168,236' : '37,99,176', RD = dark ? '240,112,124' : '194,48,63';
+  var rnd = function (a, b) { return a + Math.random() * (b - a); }, clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
+  var tx = 0, ty = 0, lite = navigator.deviceMemory && navigator.deviceMemory <= 2;
+  addEventListener('pointermove', function (e) { tx = clamp((e.clientX / innerWidth - .5) * 2); ty = clamp((e.clientY / innerHeight - .5) * 2); }, { passive: true });
+  addEventListener('deviceorientation', function (e) { if (e.gamma == null) return; tx = clamp(e.gamma / 35); ty = clamp(((e.beta || 45) - 45) / 35); }, { passive: true });
+
+  function Scene(cv, c) {
+    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, c.dpr || 2), yaw = 0, pit = 0, t0 = performance.now();
+    function size() { var r = cv.getBoundingClientRect(); if (!r.width) return false; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return true; }
+    addEventListener('resize', size);
+    function dep(p) { return Math.max(.08, Math.min(1, .55 - p.z * .3)); }
+    function frame(now) {
+      if (!cv.isConnected) return;
+      requestAnimationFrame(frame);
+      if (document.hidden || (c.visible && !c.visible())) return;
+      if (!W && !size()) return;
+      var t = (now - t0) / 1000, k = c.intro ? 1 - Math.pow(1 - Math.min(1, t / c.intro), 3) : 1;
+      yaw += (tx * c.follow - yaw) * .05; pit += (ty * c.follow * .6 - pit) * .05;
+      var a = t * c.spin + yaw + (c.scroll ? window.pageYOffset * .0011 : 0) + (c.intro ? (1 - k) * 4 : 0), b = c.tilt + pit;
+      var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      var S = (c.big ? Math.max(W, H) : Math.min(W, H)) * c.scale * (c.intro ? .4 + .6 * k : 1);
+      ctx.clearRect(0, 0, W, H);
+      var pts = c.nodes.map(function (n) {
+        var x = n.x * ca + n.z * sa, z = -n.x * sa + n.z * ca, y = n.y * cb - z * sb, z2 = n.y * sb + z * cb, f = 1 / (1 + z2 * .32);
+        return { x: W / 2 + x * S * f, y: H / 2 + y * S * f, z: z2, f: f, n: n };
+      });
+      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over'; ctx.lineCap = 'round';
+      c.bonds.forEach(function (bd) {
+        var p = pts[bd[0]], q = pts[bd[1]];
+        ctx.strokeStyle = 'rgba(' + c.line + ',' + (c.la * (dep(p) + dep(q)) / 2).toFixed(3) + ')'; ctx.lineWidth = c.lw * (p.f + q.f) / 2;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+      });
+      pts.slice().sort(function (m, n) { return n.z - m.z; }).forEach(function (p) {
+        var d = dep(p), r = c.r * S * p.n.r * p.f, h = r * (c.halo || 1.8);
+        var g = ctx.createRadialGradient(p.x - r * .3, p.y - r * .3, r * .08, p.x, p.y, h);
+        g.addColorStop(0, 'rgba(255,255,255,' + (d * (dark ? 1 : .9)).toFixed(2) + ')'); g.addColorStop(.32, 'rgba(' + p.n.c + ',' + d.toFixed(2) + ')'); g.addColorStop(1, 'rgba(' + p.n.c + ',0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, h, 0, 6.2832); ctx.fill();
+      });
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function constel(n, R) {
+    var nodes = [], bonds = [], cs = [TE, GO, BL];
+    while (nodes.length < n) { var x = rnd(-1, 1), y = rnd(-1, 1), z = rnd(-1, 1); if (x * x + y * y + z * z <= 1) nodes.push({ x: x * R, y: y * R, z: z * R, c: cs[nodes.length % 3], r: rnd(.5, 1.2) }); }
+    for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) { var a = nodes[i], b = nodes[j]; if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < R * .5) bonds.push([i, j]); }
+    return { nodes: nodes, bonds: bonds };
+  }
+  function molecule() {
+    var r = .5, nodes = [], bonds = [], ring = [];
+    function add(x, y, z, c, s) { nodes.push({ x: x, y: y, z: z, c: c, r: s }); return nodes.length - 1; }
+    [-.433, .433].forEach(function (cx) {
+      for (var k = 0; k < 6; k++) {
+        var ang = (30 + 60 * k) * Math.PI / 180, x = cx + r * Math.cos(ang), y = r * Math.sin(ang), f = -1;
+        ring.forEach(function (i) { if (Math.abs(nodes[i].x - x) < .02 && Math.abs(nodes[i].y - y) < .02) f = i; });
+        if (f < 0) ring.push(add(x, y, 0, TE, 1));
+      }
+    });
+    for (var i = 0; i < ring.length; i++) for (var j = i + 1; j < ring.length; j++) { var a = nodes[ring[i]], b = nodes[ring[j]]; if (Math.hypot(a.x - b.x, a.y - b.y) < .55) bonds.push([ring[i], ring[j]]); }
+    function sub(par, dx, dy, dz, c, s) { var n = nodes[par], id = add(n.x + dx, n.y + dy, n.z + dz, c, s); bonds.push([par, id]); return id; }
+    function near(x, y) { var best = 0; ring.forEach(function (i) { if (Math.hypot(nodes[i].x - x, nodes[i].y - y) < Math.hypot(nodes[best].x - x, nodes[best].y - y)) best = i; }); return best; }
+    var o1 = sub(near(-.866, .25), -.42, .25, .34, RD, 1.15), n1 = sub(near(.866, -.25), .42, -.25, -.3, BL, 1.15);
+    sub(n1, .2, -.42, -.2, TE, 1); sub(n1, .4, .12, -.32, TE, 1); sub(near(-.433, .5), -.05, .42, .26, GO, 1.3);
+    sub(near(.433, -.5), .02, -.42, -.28, RD, 1.1); sub(o1, -.35, .3, .2, TE, .9);
+    nodes.forEach(function (n) { n.x *= 1.05; n.y *= 1.05; n.z *= 1.05; });
+    return { nodes: nodes, bonds: bonds };
+  }
+  function mk(parent, cls, first) { var cv = document.createElement('canvas'); cv.className = cls; cv.setAttribute('aria-hidden', 'true'); first ? parent.insertBefore(cv, parent.firstChild) : parent.appendChild(cv); return cv; }
+
+  /* 1) كوكبة ثلاثية الأبعاد خلف التطبيق: تدور مع التمرير واللمس */
+  var C = constel(lite ? 28 : 52, 1);
+  Scene(mk(document.body, 'fxc', true), { nodes: C.nodes, bonds: C.bonds, scale: .78, big: true, spin: .035, tilt: .25, follow: .35, scroll: true, line: dark ? TE : TE, la: dark ? .26 : .2, lw: 1, r: .0042, halo: 2.6, dpr: 1.5 });
+
+  /* 2) جزيء دوائي ثلاثي الأبعاد خلف اللوغو في الرئيسية */
+  var hd = document.querySelector('header');
+  if (hd) { var M = molecule(); Scene(mk(hd, 'mol', true), { nodes: M.nodes, bonds: M.bonds, scale: .27, spin: .5, tilt: .38, follow: .6, line: GO, la: .85, lw: 2.2, r: .032, halo: 1.7,
+    visible: function () { return !document.body.classList.contains('inner') && window.pageYOffset < 520; } }); }
+
+  /* 3) المقدّمة: جزيء كبير يقترب بحركة سينمائية */
+  var sp = document.getElementById('splash');
+  if (sp) { var M2 = molecule(); Scene(mk(sp, 'fxc', true), { nodes: M2.nodes, bonds: M2.bonds, scale: .33, spin: .7, tilt: .35, follow: .5, intro: 2.4, line: GO, la: .8, lw: 2.4, r: .03, halo: 1.8 }); }
+
+  /* 4) شاشة التفعيل: كوكبة خلف البطاقة */
+  var gt = document.getElementById('gate');
+  if (gt) { var C2 = constel(lite ? 26 : 44, 1); Scene(mk(gt, 'fxc', true), { nodes: C2.nodes, bonds: C2.bonds, scale: .8, big: true, spin: .06, tilt: .3, follow: .5, line: TE, la: .3, lw: 1, r: .0045, halo: 2.8, dpr: 1.5 }); }
+
+  /* 5) غبار سحري يتبع الإصبع/المؤشر */
+  var tr = mk(document.body, '', false); tr.id = 'trail'; var tc = tr.getContext('2d'), parts = [], run = false;
+  function fit() { tr.width = innerWidth; tr.height = innerHeight; } fit(); addEventListener('resize', fit);
+  function step() {
+    tc.clearRect(0, 0, tr.width, tr.height); tc.globalCompositeOperation = dark ? 'lighter' : 'source-over';
+    parts = parts.filter(function (p) { return p.l > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += .015; p.l -= .026;
+      var g = tc.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 3); g.addColorStop(0, 'rgba(' + p.c + ',' + Math.max(0, p.l).toFixed(2) + ')'); g.addColorStop(1, 'rgba(' + p.c + ',0)');
+      tc.fillStyle = g; tc.beginPath(); tc.arc(p.x, p.y, p.s * 3, 0, 6.2832); tc.fill();
+    });
+    if (parts.length) requestAnimationFrame(step); else run = false;
+  }
+  addEventListener('pointermove', function (e) {
+    if (parts.length > 110) return;
+    for (var i = 0; i < 2; i++) parts.push({ x: e.clientX + rnd(-4, 4), y: e.clientY + rnd(-4, 4), vx: rnd(-.7, .7), vy: rnd(-.9, .3), l: 1, c: Math.random() < .5 ? GO : TE, s: rnd(1.4, 3.2) });
+    if (!run) { run = true; requestAnimationFrame(step); }
+  }, { passive: true });
+
+  /* 6) لحظات النتيجة: إنذار أحمر للتداخل الشديد، واحتفال عند السلامة */
+  var app = document.getElementById('app'), last = 0;
+  function burst(x, y) {
+    var cs = ['#E8C468', '#3FC7A5', '#ffffff'];
+    for (var i = 0; i < 26; i++) { var a = Math.PI * 2 * i / 26, d = rnd(40, 120), s = document.createElement('span'); s.className = 'spk';
+      s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--x:' + Math.cos(a) * d + 'px;--y:' + Math.sin(a) * d + 'px;--c:' + cs[i % 3]; document.body.appendChild(s); setTimeout(function (n) { n.remove(); }.bind(null, s), 900); }
+  }
+  if (app) new MutationObserver(function () {
+    requestAnimationFrame(function () {
+      if (!app.classList.contains('swap') || document.body.classList.contains('inner') || Date.now() - last < 1800) return;
+      if (app.querySelector('.card .badge[style*="var(--l3)"]')) {
+        last = Date.now(); var al = document.createElement('div'); al.id = 'alarm'; document.body.appendChild(al); setTimeout(function () { al.remove(); }, 1600);
+        if (navigator.vibrate) { try { navigator.vibrate([90, 50, 90]); } catch (x) {} }
+      } else { var ok = app.querySelector('.card.ok h3'); if (ok) { last = Date.now(); var r = ok.getBoundingClientRect(); burst(r.left + 16, r.top + 14); } }
+    });
+  }).observe(app, { childList: true });
 })();
 </script>
 </body>

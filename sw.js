@@ -1,4 +1,4 @@
-const CACHE = 'tadakhul-v27';
+const CACHE = 'tadakhul-v28';
 const FONTS = 'tadakhul-fonts';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ddinter.json'];
 const OPTIONAL = ['labels.json', 'pregnancy.json', 'lactmed.json', 'tadakhul_dailymed.json'];
@@ -30,6 +30,14 @@ self.addEventListener('fetch', e => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true })));
+    return;
+  }
+  // صفحة التطبيق نفسها: الأحدث من الشبكة أولاً (حتى تصل كل تعديلات الشكل فوراً)، وبدون إنترنت تُفتح من الكاش
+  if (e.request.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('index.html')) {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(r => {
+      if (r.ok) { const a = r.clone(), b = r.clone(); caches.open(CACHE).then(c => { c.put('index.html', a); c.put(e.request, b); }); }
+      return r;
+    }).catch(() => caches.match('index.html', { ignoreSearch: true }).then(h => h || caches.match('./'))));
     return;
   }
   e.respondWith(
