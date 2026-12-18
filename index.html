@@ -511,12 +511,56 @@ footer::before{content:"";display:block;width:140px;height:1px;margin:0 auto 20p
 /* ===== محرك ثلاثي الأبعاد حقيقي: جزيء دوّار + كوكبة + غبار سحري ===== */
 .fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 #splash .fxc{position:absolute;z-index:0}
-.mol{position:absolute;left:50%;top:52px;width:min(94vw,430px);height:340px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
-body.inner .mol{display:none}
 #trail{position:fixed;inset:0;width:100%;height:100%;z-index:9990;pointer-events:none}
 #alarm{position:fixed;inset:0;z-index:9995;pointer-events:none;box-shadow:inset 0 0 150px 34px rgba(240,60,80,.62);opacity:0;animation:alarm 1.5s ease-out forwards}
 @keyframes alarm{0%{opacity:0}14%{opacity:1}34%{opacity:.2}54%{opacity:.9}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.fxc,.mol,#trail{display:none}}
+@media (prefers-reduced-motion:reduce){.fxc,#trail{display:none}}
+
+/* ===== النسخة الاحترافية: نابض + زجاج + عمق + انعكاسات + انتقال ضوئي ===== */
+:root{--spring:linear(0.0, 0.0299 2.8%, 0.1086 5.6%, 0.2207 8.3%, 0.3522 11.1%, 0.4911 13.9%, 0.6279 16.7%, 0.7552 19.4%, 0.8678 22.2%, 0.9626 25.0%, 1.0381 27.8%, 1.0945 30.6%, 1.1327 33.3%, 1.1547 36.1%, 1.1628 38.9%, 1.1598 41.7%, 1.1483 44.4%, 1.1309 47.2%, 1.1099 50.0%, 1.0874 52.8%, 1.0649 55.6%, 1.0438 58.3%, 1.0249 61.1%, 1.0089 63.9%, 0.9959 66.7%, 0.9862 69.4%, 0.9794 72.2%, 0.9753 75.0%, 0.9736 77.8%, 0.9737 80.6%, 0.9754 83.3%, 0.978 86.1%, 0.9814 88.9%, 0.985 91.7%, 0.9887 94.4%, 0.9922 97.2%, 1);
+  --depth:0 1px 1px rgba(0,0,0,.07),0 6px 12px -4px rgba(0,0,0,.12),0 22px 40px -16px rgba(0,0,0,.30);--rim:inset 0 1px 0 rgba(255,255,255,.55)}
+@media (prefers-color-scheme:dark){:root{--depth:0 1px 1px rgba(0,0,0,.4),0 8px 16px -6px rgba(0,0,0,.5),0 26px 48px -18px rgba(0,0,0,.72);--rim:inset 0 1px 0 rgba(255,255,255,.06)}}
+@supports not (transition-timing-function:linear(0,1)){:root{--spring:var(--ease)}}
+
+/* عمق وظلال واقعية + زجاج */
+.card,.summary,.drop,.search{box-shadow:var(--lift),var(--depth),var(--rim)}
+.card{background:color-mix(in srgb,var(--card) 90%,transparent)}
+.search{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.drop{background:color-mix(in srgb,var(--surface) 90%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.seg{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.card::before{background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.10),transparent 60%),
+  radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%)}
+
+/* أزرار طافية بلمعان وانعكاس وحركة نابضة */
+@keyframes floaty{50%{translate:0 -3px}}
+.cta:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -12px 20px -12px rgba(0,0,0,.3),0 16px 30px -14px var(--accent);
+  animation:sweep 4s 1.2s ease-in-out infinite,floaty 5.5s ease-in-out infinite}
+.cta{transition:transform .6s var(--spring),opacity .15s}
+@media (hover:hover){.cta:hover:not(:disabled){transform:perspective(700px) translateY(-2px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}}
+.cta:active:not(:disabled){transform:scale(.955)}
+.seg button,.ghost,.chip{transition:color .25s,transform .55s var(--spring),border-color .15s}
+.seg button:active,.ghost:active,.chip:active{transform:scale(.93)}
+.chip{animation:pop .6s var(--spring)}
+#up{transition:opacity .3s,transform .65s var(--spring)}
+#toast{transition:opacity .3s,transform .65s var(--spring)}
+#app.swap .card{animation:flip3d 1s var(--spring) backwards}
+.drop{animation:drop .45s var(--spring) both}
+
+/* بارالاكس سينمائي للترويسة */
+header{translate:0 calc(var(--sy,0)*.2px);opacity:calc(1 - var(--sy,0)/760)}
+body.inner header{translate:none;opacity:1}
+h1,.sub{translate:calc(var(--nx,0)*3px) calc(var(--ny,0)*2px)}
+body.inner h1,body.inner .sub{translate:none}
+
+/* انتقال ضوئي بين الصفحات */
+#wipe{position:fixed;inset:0;z-index:8000;pointer-events:none;transform:translateX(-110%);animation:wipe .9s cubic-bezier(.4,0,.2,1) forwards;
+  background:linear-gradient(105deg,transparent 38%,color-mix(in srgb,var(--accent) 17%,transparent) 48%,rgba(255,255,255,.12) 52%,transparent 62%)}
+@keyframes wipe{to{transform:translateX(110%)}}
+
+/* وضع الأداء: يُفعَّل تلقائياً على الأجهزة الضعيفة */
+.lowfx .cap,.lowfx .aura b,.lowfx .aura i,.lowfx .cglow,.lowfx #trail{display:none}
+.lowfx .search,.lowfx .drop,.lowfx .seg,.lowfx .summary,.lowfx #bar{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){.cta:not(:disabled){animation:none!important}#wipe{display:none}header{translate:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1809,16 +1853,17 @@ gateAndStart();
   addEventListener('deviceorientation', function (e) { if (e.gamma == null) return; tx = clamp(e.gamma / 35); ty = clamp(((e.beta || 45) - 45) / 35); }, { passive: true });
 
   function Scene(cv, c) {
-    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, c.dpr || 2), yaw = 0, pit = 0, t0 = performance.now();
+    var ctx = cv.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, c.dpr || 2), yaw = 0, pit = 0, t0 = performance.now(), gf = 0, g0 = 0;
     function size() { var r = cv.getBoundingClientRect(); if (!r.width) return false; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return true; }
     addEventListener('resize', size);
     function dep(p) { return Math.max(.08, Math.min(1, .55 - p.z * .3)); }
     function frame(now) {
       if (!cv.isConnected) return;
       requestAnimationFrame(frame);
-      if (document.hidden || (c.visible && !c.visible())) return;
+      if (document.hidden) { gf = 0; g0 = 0; return; } if (c.visible && !c.visible()) return;
       if (!W && !size()) return;
       var t = (now - t0) / 1000, k = c.intro ? 1 - Math.pow(1 - Math.min(1, t / c.intro), 3) : 1;
+      if (c.gov) { if (!g0) g0 = now; gf++; if (now - g0 > 2600) { if (gf / ((now - g0) / 1000) < 40) { document.documentElement.classList.add('lowfx'); cv.remove(); return; } c.gov = 0; } }
       yaw += (tx * c.follow - yaw) * .05; pit += (ty * c.follow * .6 - pit) * .05;
       var a = t * c.spin + yaw + (c.scroll ? window.pageYOffset * .0011 : 0) + (c.intro ? (1 - k) * 4 : 0), b = c.tilt + pit;
       var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
@@ -1850,39 +1895,15 @@ gateAndStart();
     for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) { var a = nodes[i], b = nodes[j]; if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < R * .5) bonds.push([i, j]); }
     return { nodes: nodes, bonds: bonds };
   }
-  function molecule() {
-    var r = .5, nodes = [], bonds = [], ring = [];
-    function add(x, y, z, c, s) { nodes.push({ x: x, y: y, z: z, c: c, r: s }); return nodes.length - 1; }
-    [-.433, .433].forEach(function (cx) {
-      for (var k = 0; k < 6; k++) {
-        var ang = (30 + 60 * k) * Math.PI / 180, x = cx + r * Math.cos(ang), y = r * Math.sin(ang), f = -1;
-        ring.forEach(function (i) { if (Math.abs(nodes[i].x - x) < .02 && Math.abs(nodes[i].y - y) < .02) f = i; });
-        if (f < 0) ring.push(add(x, y, 0, TE, 1));
-      }
-    });
-    for (var i = 0; i < ring.length; i++) for (var j = i + 1; j < ring.length; j++) { var a = nodes[ring[i]], b = nodes[ring[j]]; if (Math.hypot(a.x - b.x, a.y - b.y) < .55) bonds.push([ring[i], ring[j]]); }
-    function sub(par, dx, dy, dz, c, s) { var n = nodes[par], id = add(n.x + dx, n.y + dy, n.z + dz, c, s); bonds.push([par, id]); return id; }
-    function near(x, y) { var best = 0; ring.forEach(function (i) { if (Math.hypot(nodes[i].x - x, nodes[i].y - y) < Math.hypot(nodes[best].x - x, nodes[best].y - y)) best = i; }); return best; }
-    var o1 = sub(near(-.866, .25), -.42, .25, .34, RD, 1.15), n1 = sub(near(.866, -.25), .42, -.25, -.3, BL, 1.15);
-    sub(n1, .2, -.42, -.2, TE, 1); sub(n1, .4, .12, -.32, TE, 1); sub(near(-.433, .5), -.05, .42, .26, GO, 1.3);
-    sub(near(.433, -.5), .02, -.42, -.28, RD, 1.1); sub(o1, -.35, .3, .2, TE, .9);
-    nodes.forEach(function (n) { n.x *= 1.05; n.y *= 1.05; n.z *= 1.05; });
-    return { nodes: nodes, bonds: bonds };
-  }
   function mk(parent, cls, first) { var cv = document.createElement('canvas'); cv.className = cls; cv.setAttribute('aria-hidden', 'true'); first ? parent.insertBefore(cv, parent.firstChild) : parent.appendChild(cv); return cv; }
 
   /* 1) كوكبة ثلاثية الأبعاد خلف التطبيق: تدور مع التمرير واللمس */
   var C = constel(lite ? 28 : 52, 1);
-  Scene(mk(document.body, 'fxc', true), { nodes: C.nodes, bonds: C.bonds, scale: .78, big: true, spin: .035, tilt: .25, follow: .35, scroll: true, line: dark ? TE : TE, la: dark ? .26 : .2, lw: 1, r: .0042, halo: 2.6, dpr: 1.5 });
-
-  /* 2) جزيء دوائي ثلاثي الأبعاد خلف اللوغو في الرئيسية */
-  var hd = document.querySelector('header');
-  if (hd) { var M = molecule(); Scene(mk(hd, 'mol', true), { nodes: M.nodes, bonds: M.bonds, scale: .27, spin: .5, tilt: .38, follow: .6, line: GO, la: .85, lw: 2.2, r: .032, halo: 1.7,
-    visible: function () { return !document.body.classList.contains('inner') && window.pageYOffset < 520; } }); }
+  Scene(mk(document.body, 'fxc', true), { nodes: C.nodes, bonds: C.bonds, gov: 1, scale: .78, big: true, spin: .035, tilt: .25, follow: .35, scroll: true, line: dark ? TE : TE, la: dark ? .26 : .2, lw: 1, r: .0042, halo: 2.6, dpr: 1.5 });
 
   /* 3) المقدّمة: جزيء كبير يقترب بحركة سينمائية */
   var sp = document.getElementById('splash');
-  if (sp) { var M2 = molecule(); Scene(mk(sp, 'fxc', true), { nodes: M2.nodes, bonds: M2.bonds, scale: .33, spin: .7, tilt: .35, follow: .5, intro: 2.4, line: GO, la: .8, lw: 2.4, r: .03, halo: 1.8 }); }
+  if (sp) { var C3 = constel(lite ? 30 : 60, 1); Scene(mk(sp, 'fxc', true), { nodes: C3.nodes, bonds: C3.bonds, scale: .9, big: true, spin: .12, tilt: .3, follow: .5, intro: 2.6, line: GO, la: .5, lw: 1.2, r: .0055, halo: 2.8 }); }
 
   /* 4) شاشة التفعيل: كوكبة خلف البطاقة */
   var gt = document.getElementById('gate');
@@ -1923,6 +1944,31 @@ gateAndStart();
       } else { var ok = app.querySelector('.card.ok h3'); if (ok) { last = Date.now(); var r = ok.getBoundingClientRect(); burst(r.left + 16, r.top + 14); } }
     });
   }).observe(app, { childList: true });
+})();
+</script>
+
+<script>
+/* انتقال ضوئي + ميلان الأزرار + بارالاكس التمرير */
+(function () {
+  'use strict';
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var app = document.getElementById('app'), lw = 0, hdr = document.querySelector('header'), tk = false;
+  if (app) new MutationObserver(function () {
+    if (!app.classList.contains('swap') || Date.now() - lw < 800) return; lw = Date.now();
+    var w = document.createElement('div'); w.id = 'wipe'; document.body.appendChild(w); setTimeout(function () { w.remove(); }, 950);
+  }).observe(app, { childList: true });
+  document.addEventListener('pointermove', function (e) {
+    var b = e.target.closest && e.target.closest('.cta'); if (!b || b.disabled || e.pointerType === 'touch') return;
+    var r = b.getBoundingClientRect();
+    b.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 8 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - r.top) / r.height) * 10 + 'deg');
+  }, { passive: true });
+  document.addEventListener('pointerout', function (e) {
+    var b = e.target.closest && e.target.closest('.cta'); if (b && !b.contains(e.relatedTarget)) { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }
+  }, { passive: true });
+  addEventListener('scroll', function () {
+    if (tk || !hdr) return; tk = true;
+    requestAnimationFrame(function () { tk = false; hdr.style.setProperty('--sy', Math.min(window.pageYOffset, 760)); });
+  }, { passive: true });
 })();
 </script>
 </body>
